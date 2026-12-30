@@ -23,6 +23,15 @@ begin
   params := jsonb_build_object('id',invite_id);
   assert public.manage_invitations(digest,'link',params)->>'token' = new_guest->>'token';
   assert public.invitation_rsvp(new_guest->>'token',true,true)->>'withPartner'='true';
+  params := params || '{"name":"Teste editado"}'::jsonb;
+  perform public.manage_invitations(digest,'rename',params || '{"reply":"solo"}'::jsonb);
+  assert public.invitation_rsvp(new_guest->>'token')->>'withPartner'='false';
+  perform public.manage_invitations(digest,'rename',params || '{"reply":"no"}'::jsonb);
+  assert public.invitation_rsvp(new_guest->>'token')->>'attending'='false';
+  perform public.manage_invitations(digest,'rename',params || '{"reply":"pair"}'::jsonb);
+  assert public.invitation_rsvp(new_guest->>'token')->>'withPartner'='true';
+  perform public.manage_invitations(digest,'rename',params || '{"reply":"pending"}'::jsonb);
+  assert public.invitation_rsvp(new_guest->>'token')->>'attending' is null;
   perform public.manage_invitations(digest,'revoke',params);
   assert public.invitation_rsvp(new_guest->>'token') is null;
 end;

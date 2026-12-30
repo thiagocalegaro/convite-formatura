@@ -1,0 +1,79 @@
+create or replace function public.manage_invitations(p_digest text, p_action text, p_input jsonb)
+returns jsonb language plpgsql security invoker set search_path = ''
+as $$
+declare
+  secret bytea;
+  guest_id uuid;
+  label text;
+  token text;
+  party public.graduation_event%rowtype;
+  guests jsonb;
+  saved jsonb;
+begin
+  select link_key into secret from private.invite_admin
+    where access_hash = decode(p_digest, 'hex');
+  if not found then return jsonb_build_object('error','unauthorized'); end if;
+
+  if p_action in ('rename','revoke','link') then
+    guest_id := (p_input->>'id')::uuid;
+    perform 1 from public.invitations where id=guest_id and revoked_at is null for update;
+    if not found then return jsonb_build_object('error','missing'); end if;
+  end if;
+
+  if p_action in ('add','rename') then
+    label := btrim(p_input->>'name');
+    if label is null or length(label) not between 1 and 100 or label ~ '[[:cntrl:]]' then
+      return jsonb_build_object('error','invalid');
+    end if;
+  end if;
+
+  if p_action='add' then
+    guest_id := gen_random_uuid();
+    token := encode(extensions.hmac(uuid_send(guest_id),secret,'sha256'),'hex');
+    insert into public.invitations(id,guest_name,token_hash)
+      values (guest_id,label,sha256(convert_to(token,'UTF8')));
+  elsif p_action='link' then
+    token := encode(extensions.hmac(uuid_send(guest_id),secret,'sha256'),'hex');
+    if not exists (select 1 from public.invitations where id=guest_id
+        and token_hash=sha256(convert_to(token,'UTF8'))) then
+      return jsonb_build_object('error','legacy');
+    end if;
+    return jsonb_build_object('token',token);
+  elsif p_action='rename' then
+    if p_input ? 'reply' then
+      if coalesce(p_input->>'reply','') not in ('pending','solo','pair','no') then
+        return jsonb_build_object('error','invalid');
+      end if;
+      update public.invitations set guest_name=label,
+        attending=case when p_input->>'reply'='pending' then null else p_input->>'reply'<>'no' end,
+        with_partner=p_input->>'reply'='pair',
+        responded_at=case when p_input->>'reply'='pending' then null else clock_timestamp() end
+        where id=guest_id;
+    else
+      update public.invitations set guest_name=label where id=guest_id;
+    end if;
+  elsif p_action='revoke' then
+    update public.invitations set revoked_at=clock_timestamp() where id=guest_id;
+  elsif p_action='event' then
+    saved := p_input->'details';
+    insert into public.graduation_event(id,theme,details,closes_at)
+    values (1,'codigo',saved,coalesce(((p_input->>'deadline')::date + 1)::timestamp
+      at time zone 'America/Sao_Paulo','infinity'::timestamptz))
+    on conflict (id) do update set details=excluded.details,closes_at=excluded.closes_at;
+  elsif p_action is distinct from 'list' then
+    return jsonb_build_object('error','invalid');
+  end if;
+
+  select * into party from public.graduation_event where id=1;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id',id,'name',guest_name,'attending',attending,
+    'withPartner',with_partner,'respondedAt',responded_at
+  ) order by created_at desc,id),'[]') into guests
+    from public.invitations where revoked_at is null;
+  return jsonb_build_object('guests',guests,'details',party.details,'token',token,
+    'deadline',case when isfinite(party.closes_at) then
+      (party.closes_at at time zone 'America/Sao_Paulo')::date - 1 end);
+end;
+$$;
+revoke all on function public.manage_invitations(text,text,jsonb) from public,anon,authenticated;
+grant execute on function public.manage_invitations(text,text,jsonb) to service_role;

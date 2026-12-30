@@ -45,7 +45,9 @@ function parse(action: string, input: Record<string,unknown>) {
   if (!["add","rename","link","revoke"].includes(action)) throw Error();
   const id = action === "add" ? undefined : clean(input.id);
   if (id !== undefined && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)) throw Error();
-  return { id, name: ["add","rename"].includes(action) ? clean(input.name) : undefined };
+  const reply = action === "rename" && input.reply !== undefined ? clean(input.reply) : undefined;
+  if (reply !== undefined && !["pending","solo","pair","no"].includes(reply)) throw Error();
+  return { id, name: ["add","rename"].includes(action) ? clean(input.name) : undefined, reply };
 }
 
 async function readBody(request: Request) {

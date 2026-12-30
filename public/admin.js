@@ -183,18 +183,24 @@ function guestModal(guest) {
   form.elements.name.value = guest?.name || ''
   $('#duplicate').hidden = true
   $('#remove').hidden = !guest
-  form.querySelector('.primary').textContent = guest ? 'Salvar nome' : 'Cadastrar e gerar link'
+  $('#replyLabel').hidden = !guest
+  form.elements.reply.value = guest ? replyOf(guest) : 'pending'
+  form.querySelector('.primary').textContent = guest ? 'Salvar alterações' : 'Cadastrar e gerar link'
   show(form, guest ? 'Editar convidado' : 'Novo convidado')
 }
 $('#new').onclick = $('#another').onclick = () => { if (!busy) guestModal(null) }
 form.oninput = () => {
   $('#duplicate').hidden = !data.guests.some(g => g.id !== editing?.id && normalize(g.name) === normalize(form.elements.name.value))
 }
+function replyOf(g) {
+  return g.attending === null ? 'pending' : !g.attending ? 'no' : g.withPartner ? 'pair' : 'solo'
+}
 form.onsubmit = e => {
   e.preventDefault()
   const name = form.elements.name.value.trim()
   if (!name) { errorBox().textContent = 'Informe o nome do convidado.'; return }
-  run(editing ? 'rename':'add',{id:editing?.id,name}, result => {
+  const reply = editing && replyOf(editing) !== form.elements.reply.value ? form.elements.reply.value : undefined
+  run(editing ? 'rename':'add',{id:editing?.id,name,reply}, result => {
     if (editing) return modal.close()
     search.value = ''
     status.value = 'all'

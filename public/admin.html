@@ -62,6 +62,14 @@
     <form id="guestForm">
       <label>Nome do convidado<input name="name" maxlength="100" required autocomplete="off"></label>
       <p id="duplicate" hidden>Já existe um convite com esse nome. Continue apenas se for outra pessoa.</p>
+      <label id="replyLabel">Resposta
+        <select name="reply">
+          <option value="pending">Pendente</option>
+          <option value="solo">Confirmado · 1 pessoa</option>
+          <option value="pair">Com acompanhante · 2 pessoas</option>
+          <option value="no">Recusado · 0 pessoas</option>
+        </select>
+      </label>
       <button class="primary"></button>
       <button type="button" id="remove" class="danger">Revogar convite</button>
     </form>
