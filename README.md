@@ -18,7 +18,7 @@ O total inclui um lugar por convidado confirmado e mais um se ele levar o par. P
 
 ## Acesso administrativo
 
-A Edge Function `admin` valida a chave em toda operação. O navegador mantém a chave em memória até sair, recarregar ou encerrar a sessão por inatividade. Mantenha a chave em um gerenciador de senhas. Não publique chaves, links ou listas de convidados.
+A Edge Function `admin` valida a chave em toda operação. A aba mantém apenas um token temporário durante recargas. Sair ou ficar 30 minutos sem atividade encerra a sessão. Mantenha a chave em um gerenciador de senhas. Não publique chaves, links ou listas de convidados.
 
 Para provisionar ou trocar a chave, gere 32 bytes aleatórios em hexadecimal minúsculo em ambiente privado. Calcule localmente o SHA-256 da **string** de 64 caracteres em UTF-8. No SQL Editor, use apenas o resumo hexadecimal na consulta abaixo. Trocar a chave administrativa mantém os links individuais. Preserve a coluna `link_key` nos backups privados.
 

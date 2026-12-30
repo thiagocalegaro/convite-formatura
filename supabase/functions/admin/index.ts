@@ -34,7 +34,7 @@ function clean(s: unknown) {
   return s.trim();
 }
 function parse(action: string, input: Record<string,unknown>) {
-  if (action === "list") return {};
+  if (action === "list" || action === "logout") return {};
   if (action === "event") {
     const when = date(clean(input.date));
     const deadline = date(clean(input.deadline));
@@ -95,16 +95,18 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({error:"method"},405);
   if (req.headers.get("content-type")?.split(";")[0] !== "application/json") return reply({error:"invalid"},415);
   const body = await readBody(req).catch(() => null);
-  if (typeof body?.key !== "string" || !/^[0-9a-f]{64}$/.test(body.key)) return reply({error:"unauthorized"},401);
+  const credential = body?.session ?? body?.key;
+  if (typeof credential !== "string" || !/^[0-9a-f]{64}$/.test(credential)) return reply({error:"unauthorized"},401);
   let input;
   try { input = parse(body.action, body.input); }
   catch { return reply({error:"invalid"},400); }
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.key));
   const digest = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
   try {
-    const res = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/manage_invitations", {
+    const res = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/admin_request", {
       method:"POST", headers:serverHeaders(), signal:AbortSignal.timeout(10000), redirect:"error",
-      body:JSON.stringify({p_digest:digest,p_action:body.action,p_input:input})
+      body:JSON.stringify({p_digest:body.session ? null : digest,p_session:body.session ?? null,
+        p_action:body.action,p_input:input,p_active:body.active === true})
     });
     if (!res.ok) throw Error();
     const data = await res.json();

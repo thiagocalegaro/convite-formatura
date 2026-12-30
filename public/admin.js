@@ -15,11 +15,23 @@ let key = ''
 let data
 let busy = false
 let editing
-let lastActivity = Date.now()
+const storageKey = 'formatura.admin'
+let token = sessionStorage.getItem(storageKey)
+let lastActivity = Number(sessionStorage.getItem(storageKey+'.time')) || Date.now()
+let active = false
 let version = 0
 
-// A chave só fica na memória desta página. Nada vai para a URL ou armazenamento local.
+function clearSession() {
+  token = null
+  sessionStorage.removeItem(storageKey)
+  sessionStorage.removeItem(storageKey+'.time')
+}
 function logout() {
+  if (token) fetch(endpoint, {
+    method:'POST', keepalive:true, headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({session:token,action:'logout'})
+  }).catch(()=>{})
+  clearSession()
   key = ''
   data = editing = null
   version++
@@ -31,9 +43,15 @@ function logout() {
   location.replace('/admin')
 }
 $('#logout').onclick = logout
-window.addEventListener('pageshow', e => { if (e.persisted) logout() })
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload() })
 for (const event of ['pointerdown','keydown','scroll']) {
-  window.addEventListener(event, () => { lastActivity = Date.now() }, {passive:true})
+  window.addEventListener(event, () => {
+    if (!data) return
+    if (Date.now()-lastActivity >= 1800000) return logout()
+    active = true
+    lastActivity = Date.now()
+    sessionStorage.setItem(storageKey+'.time', String(lastActivity))
+  }, {passive:true,capture:true})
 }
 
 function errorBox() {
@@ -44,23 +62,35 @@ async function run(action, input, success, button) {
   if (busy) return
   busy = true
   const session = version
+  const activity = active
+  active = false
   if (button) button.disabled = true
   errorBox().textContent = ''
   try {
     const response = await fetch(endpoint, {
       method:'POST', credentials:'omit', cache:'no-store', redirect:'error',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ key, action, input }), signal:AbortSignal.timeout(15000)
+      body:JSON.stringify({ key:token ? undefined : key, session:token, active:activity, action, input }), signal:AbortSignal.timeout(15000)
     })
     if (session !== version) return
     if (response.status === 401) {
       if (data) return logout()
+      const expired = !!token
+      clearSession()
       key = ''
-      errorBox().textContent = 'Chave inválida. Confira a chave de acesso e tente novamente.'
+      errorBox().textContent = expired ? 'Sessão expirada. Entre novamente.' : 'Chave inválida. Confira a chave de acesso e tente novamente.'
       $('#key').select()
       return
     }
     const result = await response.json()
+    if (session !== version) return
+    if (result.session) {
+      token = result.session
+      key = ''
+      lastActivity = Date.now()
+      sessionStorage.setItem(storageKey,token)
+      sessionStorage.setItem(storageKey+'.time',String(lastActivity))
+    }
     if (!response.ok) {
       if (response.status !== 400) throw Error()
       errorBox().textContent = ({
@@ -87,13 +117,17 @@ async function run(action, input, success, button) {
 $('#auth').onsubmit = e => {
   e.preventDefault()
   if (busy) return
+  clearSession()
   key = $('#key').value.trim()
+  login()
+}
+function login() {
   run('list', {}, () => {
     $('#key').value = ''
     $('#login').hidden = true
     $('nav').hidden = $('#panel').hidden = false
     $('#new').focus({preventScroll:true})
-  }, e.submitter)
+  }, $('#auth button'))
 }
 
 function refresh() {
@@ -277,3 +311,4 @@ party.onsubmit = e => {
   }
   run('event', values, () => modal.close(), e.submitter)
 }
+if (token) { if (Date.now() - lastActivity >= 1800000) logout(); else login() }
