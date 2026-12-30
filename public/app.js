@@ -1,7 +1,7 @@
 import { mountRSVP } from './rsvp.js'
 
 const app = document.querySelector('#app')
-const designs = new Map([['orbita', 'Órbita'], ['cartaz', 'Cartaz'], ['aurora', 'Aurora']])
+const designs = new Map([['codigo', 'Código'], ['cartaz', 'Cartaz'], ['aurora', 'Aurora']])
 const endpoint = 'https://uxfkjlrbrskhkxjvfeml.supabase.co/functions/v1/rsvp'
 const token = location.hash.slice(1)
 
@@ -79,6 +79,7 @@ async function start() {
   if (demo) {
     const params = new URLSearchParams(location.search)
     id = params.get('modelo')
+    if (id === 'orbita') id = 'codigo'
     const cover = params.get('capa')
     if (designs.has(cover)) {
       const [{render}, {sample}] = await Promise.all([

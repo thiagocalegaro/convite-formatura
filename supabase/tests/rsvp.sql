@@ -1,7 +1,7 @@
 -- Executar em banco de teste, após a migração. Tudo é revertido.
 begin;
 insert into public.graduation_event(theme,details,closes_at)
-values ('cartaz','{"name":"Rafael Almeida","course":"Sistemas para Internet","day":"24","month":"abril","year":"2027","weekday":"sábado","time":"20h","place":"Casa das Oliveiras","city":"Santa Maria, RS","deadline":"10 de abril"}',now()+interval '1 hour');
+values ('codigo','{"name":"Rafael Almeida","course":"Sistemas para Internet","day":"24","month":"abril","year":"2027","weekday":"sábado","time":"20h","place":"Casa das Oliveiras","city":"Santa Maria, RS","deadline":"10 de abril"}',now()+interval '1 hour');
 
 do $$
 declare
@@ -10,13 +10,14 @@ declare
 begin
   assert a <> b;
   assert not has_table_privilege('anon', 'public.invitations', 'select');
-  assert not has_function_privilege('authenticated','public.invitation_rsvp(text,boolean,text)','execute');
+  assert not has_function_privilege('authenticated','public.invitation_rsvp(text,boolean,boolean)','execute');
   assert public.invitation_rsvp('invalido') is null;
-  assert public.invitation_rsvp(a,true,'  Julia ')->>'partnerName' = 'Julia';
+  assert public.invitation_rsvp(a,true,true)->>'withPartner' = 'true';
+  assert public.invitation_rsvp(a)->>'withPartner' = 'true';
   assert public.invitation_rsvp(b)->>'attending' is null;
-  assert public.invitation_rsvp(a,false,'Julia')->>'error' = 'invalid';
-  assert public.invitation_rsvp(a,true,' ')->>'error' = 'invalid';
-  assert public.invitation_rsvp(a,true)->>'partnerName' is null;
+  assert public.invitation_rsvp(a,false,true)->>'error' = 'invalid';
+  assert public.invitation_rsvp(a,true,null)->>'error' = 'invalid';
+  assert public.invitation_rsvp(a,true,false)->>'withPartner' = 'false';
   assert public.invitation_rsvp(a,false)->>'attending' = 'false';
   update public.graduation_event set closes_at = now();
   assert public.invitation_rsvp(a,true)->>'error' = 'closed';

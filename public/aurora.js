@@ -9,7 +9,7 @@ function ribbon(start, end) {
   }).join('')
 }
 
-export function nightSky() {
+function nightSky() {
   const dust = Array.from({ length: 210 }, (_, i) => {
     const x = (i * 457 + i * i * 131) % 1441
     const y = (i * 571 + i * i * 19) % 901

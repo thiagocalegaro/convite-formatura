@@ -13,11 +13,6 @@ export function mountRSVP(root, guest, deadline, save, demo) {
         <label class="rsvp-option">
           <input type="radio" name="reply" value="decline">Não poderei ir
         </label>
-        <label class="rsvp-partner" hidden>
-          Nome do seu par
-          <input type="text" name="partnerName" maxlength="100" autocapitalize="words"
-            autocomplete="off" aria-describedby="rsvp-error">
-        </label>
       </fieldset>
       <p role="alert" id="rsvp-error"></p>
       <button type="submit">
@@ -36,18 +31,10 @@ export function mountRSVP(root, guest, deadline, save, demo) {
   const edit = root.querySelector('.rsvp-edit')
   const form = root.querySelector('form')
   const fields = form.querySelector('fieldset')
-  const partner = form.elements.partnerName
   const reply = form.elements.reply
   const error = form.querySelector('[role=alert]')
   const submit = form.querySelector('[type=submit]')
   const cancel = form.querySelector('.rsvp-secondary')
-
-  function syncFields() {
-    error.textContent = ''
-    partner.removeAttribute('aria-invalid')
-    partner.required = reply.value === 'couple'
-    partner.disabled = partner.parentElement.hidden = !partner.required
-  }
 
   function start() {
     title.textContent = guest.guestName + ', você vem?'
@@ -55,9 +42,8 @@ export function mountRSVP(root, guest, deadline, save, demo) {
     edit.hidden = true
     form.hidden = false
     cancel.hidden = guest.attending === null
-    if (!cancel.hidden) reply.value = guest.attending ? (guest.partnerName ? 'couple' : 'solo') : 'decline'
-    partner.value = guest.partnerName ?? ''
-    syncFields()
+    if (!cancel.hidden) reply.value = guest.attending ? (guest.withPartner ? 'couple' : 'solo') : 'decline'
+    error.textContent = ''
     setSaving(false)
   }
 
@@ -76,9 +62,11 @@ export function mountRSVP(root, guest, deadline, save, demo) {
       note.textContent = guest.guestName + ', o prazo para responder terminou em ' + deadline + '.'
       return
     }
-    title.textContent = guest.attending ? 'Presença confirmada!' : 'Obrigado por avisar!'
+    title.textContent = guest.attending
+      ? (guest.withPartner ? 'Duas presenças confirmadas!' : 'Presença confirmada!')
+      : 'Obrigado por avisar!'
     note.textContent = guest.attending
-      ? (guest.partnerName ? 'Até lá, ' + guest.guestName + ' e ' + guest.partnerName + '!' : 'Até lá, ' + guest.guestName + '!')
+      ? (guest.withPartner ? guest.guestName + ', espero você e seu par!' : 'Até lá, ' + guest.guestName + '!')
       : guest.guestName + ', vou sentir sua falta.'
     if (demo) note.textContent += ' Esta resposta é só uma simulação.'
     else if (guest.closed) note.textContent += ' O prazo para alterações terminou.'
@@ -87,7 +75,7 @@ export function mountRSVP(root, guest, deadline, save, demo) {
 
   edit.onclick = () => { start(); title.focus() }
   cancel.onclick = () => { summary(); title.focus() }
-  form.oninput = syncFields
+  form.oninput = () => { error.textContent = '' }
   form.onsubmit = async (e) => {
     e.preventDefault()
     if (submit.disabled) return
@@ -96,17 +84,10 @@ export function mountRSVP(root, guest, deadline, save, demo) {
       form.querySelector('input').focus()
       return
     }
-    const partnerName = reply.value === 'couple' ? partner.value.trim() : null
-    if (partnerName !== null && (!partnerName || /[\x00-\x1f\x7f-\x9f]/.test(partnerName))) {
-      error.textContent = 'Digite o nome do seu par para confirmar as duas presenças.'
-      partner.setAttribute('aria-invalid', 'true')
-      partner.focus()
-      return
-    }
     setSaving(true)
     error.textContent = ''
     try {
-      guest = await save({ attending: reply.value !== 'decline', partnerName })
+      guest = await save({ attending: reply.value !== 'decline', withPartner: reply.value === 'couple' })
       summary()
       title.focus()
     } catch (err) {

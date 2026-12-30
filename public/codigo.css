@@ -1,0 +1,63 @@
+@import url('./cartaz.css');
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --ink: #f5f6f0;
+  --muted: #b6c2c1;
+  --accent: #78f2b3;
+  --on-accent: #0d2119;
+  --line: #727e7f;
+  --rule: #424b4d;
+  --field: #202628;
+  --selected: #19332b;
+  --radius: 6px;
+  --body-font: Inter, sans-serif;
+  --title-font: var(--body-font);
+  --mono: 'JetBrains Mono', monospace;
+  background: #15191b;
+  scrollbar-color: var(--line) #15191b;
+}
+.codigo { color: var(--ink); }
+.codigo .cartaz-cabecalho,
+.codigo .cartaz-info,
+.codigo .cartaz-resposta,
+.codigo .cartaz-corpo { border-color: var(--rule); }
+.codigo .cartaz-cabecalho { color: var(--ink); }
+.codigo .cartaz-cabecalho svg { color: var(--accent); }
+.codigo .cartaz-cabecalho span { font: 550 clamp(.98rem,1.45vw,1.3rem)/1.3 var(--mono); color: #c6b3ff; text-align: right; }
+.codigo #cartaz-nome { font-size: min(12.5cqw,6rem); font-weight: 740; }
+.codigo #cartaz-nome::after {
+  content: "";
+  display: inline-block;
+  width: .35em;
+  height: .095em;
+  margin-left: .06em;
+  background: var(--accent);
+}
+.codigo .cartaz-convite { row-gap: clamp(12px,2.7vh,30px); padding-block: clamp(20px,3.5vh,42px); }
+.codigo .cartaz-arte { max-height: 40vh; }
+.codigo-glow { filter: drop-shadow(0 0 8px #4ff9965e); }
+.codigo .cartaz-info { font-size: clamp(.93rem,3.12cqw,1.34rem); }
+.codigo .cartaz-data strong { font: 680 3em/1 var(--mono); letter-spacing: -.06em; }
+.codigo .cartaz-local { text-align: right; }
+.codigo .cartaz-info span { color: var(--muted); }
+.codigo #rsvp button[type=submit] { font: 690 1rem var(--mono); }
+@media (max-width: 55rem) {
+  .codigo .cartaz-cabecalho { gap: .5rem; }
+  .codigo .cartaz-cabecalho span { font-size: clamp(.74rem,3.55vw,1rem); }
+  .codigo .cartaz-info { gap: 8px; font-size: clamp(.8rem,4cqw,1.1rem); }
+  .codigo .cartaz-data { gap: .46em; }
+  .codigo .cartaz-data strong { font-size: 2.55em; }
+  .codigo .cartaz-convite { padding-block: 18px; row-gap: 14px; }
+  .codigo:has(form) .cartaz-arte { max-height: clamp(152px,22svh,252px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .codigo #cartaz-nome::after { animation: cursor .85s step-end 3; }
+  @keyframes cursor { 50% { opacity: 0; } }
+}

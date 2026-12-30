@@ -5,4 +5,4 @@ export const sample = {
   place: 'Casa das Oliveiras', city: 'Santa Maria, RS', deadline: '10 de abril',
 }
 
-export const guest = { guestName: 'Marina', attending: null, partnerName: null, closed: false }
+export const guest = { guestName: 'Marina', attending: null, withPartner: false, closed: false }
