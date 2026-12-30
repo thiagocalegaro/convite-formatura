@@ -49,10 +49,10 @@ function nightSky() {
   </svg>`
 }
 
-export function render(event) {
+export function render(event, background = nightSky()) {
   const [first, ...rest] = event.name.trim().split(/\s+/)
   return `<div class="aurora">
-    ${nightSky()}
+    ${background}
     <div class="aurora-stage">
       <header class="aurora-invite">
         <h1>${first}<svg class="aurora-orbit" viewBox="0 0 155 110" aria-hidden="true">

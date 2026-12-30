@@ -39,16 +39,16 @@ function marca() {
     aria-hidden="true">${lines}</svg>`
 }
 
-export function render(event, artwork = capelo(), symbol = marca()) {
+export function render(event) {
   return `<article class="cartaz">
     <header class="cartaz-cabecalho">
-      <div>${symbol} Formatura</div>
+      <div>${marca()} Formatura</div>
       <span>${event.course}</span>
     </header>
     <div class="cartaz-corpo">
       <section class="cartaz-convite" aria-labelledby="cartaz-nome">
         <h1 id="cartaz-nome">${event.name}</h1>
-        ${artwork}
+        ${capelo()}
         <div class="cartaz-info">
           <div class="cartaz-data">
             <strong>${event.day}</strong>
