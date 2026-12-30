@@ -50,44 +50,13 @@ export function mountMap(root, event) {
       encodeURIComponent(pin[2] + ',' + pin[1])
   }
   external.textContent = 'Abrir no Google Maps'
-  let alternate
-  if (pin) {
-    const lon = Number(pin[1]), lat = Number(pin[2])
-    const params = new URLSearchParams({
-      bbox: [lon-.006,lat-.004,lon+.006,lat+.004].join(','),
-      layer: 'mapnik', marker: [lat,lon].join(',')
-    })
-    alternate = 'https://www.openstreetmap.org/export/embed.html?' + params
-  }
-  let useOSM = Boolean(alternate && navigator.brave)
-  const choose = document.createElement('select')
-  choose.setAttribute('aria-label','Escolher mapa')
-  if (alternate) {
-    choose.add(new Option('Google Maps','google'))
-    choose.add(new Option('OpenStreetMap','osm'))
-    choose.value = useOSM ? 'osm' : 'google'
-    choose.onchange = () => {
-      useOSM = choose.value === 'osm'
-      frame.hidden = false
-      frame.src = useOSM ? alternate : embed
-    }
-    help.append(choose)
-  }
   help.append(external)
   root.append(help, frame)
-  root.addEventListener('securitypolicyviolation', e => {
-    if (e.effectiveDirective === 'frame-src') {
-      if (alternate && !useOSM) {
-        choose.value = 'osm'
-        choose.onchange()
-      }
-    }
-  })
   toggle.onclick = () => {
     frame.hidden = !frame.hidden
     help.hidden = frame.hidden
     if (!frame.hasAttribute('src')) {
-      frame.src = useOSM ? alternate : embed
+      frame.src = embed
     }
     toggle.textContent = frame.hidden ? 'Ver mapa' : 'Ocultar mapa'
     toggle.setAttribute('aria-expanded', String(!frame.hidden))
