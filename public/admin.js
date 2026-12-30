@@ -165,7 +165,10 @@ function renderRows() {
     ? 'Nenhum convite corresponde à busca ou ao filtro.' : 'Cadastre o primeiro convidado para gerar o link individual.'
   $('#count').textContent = rows.length + ' de ' + quantity(data.guests.length,'convite','convites')
 }
-search.oninput = status.onchange = renderRows
+search.oninput = status.onchange = () => {
+  renderRows()
+  $('#scrollList').scrollTop = 0
+}
 
 function show(section,title) {
   $('#title').textContent = title
@@ -205,6 +208,7 @@ form.onsubmit = e => {
     search.value = ''
     status.value = 'all'
     renderRows()
+    $('#scrollList').scrollTop = 0
     share(name,result.token)
   },e.submitter)
 }

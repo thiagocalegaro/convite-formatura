@@ -51,8 +51,10 @@
         <button id="refresh"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/></svg>Atualizar</button>
       </div>
       <p role="alert" id="error"></p>
-      <div class="columns row" aria-hidden="true"><span>Convidado</span><span>Resposta</span><span>Pessoas</span><span>Convite</span></div>
-      <ul id="list" aria-label="Convidados"></ul>
+      <div id="scrollList" role="region" aria-label="Lista de convidados" tabindex="0">
+        <div class="columns row" aria-hidden="true"><span>Convidado</span><span>Resposta</span><span>Pessoas</span><span>Convite</span></div>
+        <ul id="list" aria-label="Convidados"></ul>
+      </div>
       <p id="empty"></p>
       <footer><span id="count"></span><span id="updated"></span></footer>
     </section>

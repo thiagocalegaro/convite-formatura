@@ -56,6 +56,12 @@ select{width:auto}
 .columns,footer{font-size:13px;color:var(--muted)}
 .columns span:last-child{text-align:right}
 ul{padding:0}
+#scrollList{max-height:clamp(290px,calc(100dvh - 560px),65dvh);overflow-y:auto;scrollbar-color:#719589 var(--paper);scroll-padding-top:52px}
+#scrollList .row{padding-right:12px}
+.columns{position:sticky;top:0;z-index:1;background:#15191b}
+@media(max-width:850px){
+  #scrollList{max-height:52dvh;scroll-padding-top:0}
+}
 li strong,dialog p{overflow-wrap:anywhere}
 li small{display:block;font-size:12px;margin-top:3px}
 .answer,.places{font-variant-numeric:tabular-nums;font-size:14px}
