@@ -61,6 +61,14 @@
 .aurora-details a { display:flex; gap:.75em; color:inherit; text-decoration:none }
 .aurora-details a b { text-decoration:underline; text-underline-offset:.22em; text-decoration-color:var(--lilac) }
 .aurora-details a:hover b { color:var(--accent) }
+.map-actions { display:flex; gap:20px; margin-top:18px; align-items:center; }
+.map-actions button,.map-actions a {
+  display:inline-flex; align-items:center; min-height:44px; color:var(--accent);
+  font:600 .92rem var(--body-font); text-underline-offset:4px;
+}
+.map-actions button { background:var(--field); border:1px solid var(--line); padding:0 18px; border-radius:var(--radius); }
+.map-actions button:hover { border-color:var(--accent); }
+#map { width:100%; height:clamp(240px,34vh,360px); margin-top:14px; border:1px solid var(--line); border-radius:var(--radius); background:var(--field); }
 .aurora-details svg {
   width: 1.42em;
   height: 1.42em;

@@ -9,3 +9,42 @@ export function isMapsUrl(value) {
       /^(www\.)?google\.com(\.br)?$/.test(u.hostname) && /^\/maps(\/|$)/.test(u.pathname)
   } catch { return false }
 }
+
+export function mountMap(root, event) {
+  const url = isMapsUrl(event.mapsUrl) ? new URL(event.mapsUrl) : null
+  const address = event.place === '-' ? '' : [event.place, event.city].filter(v => v && v !== '-').join(', ')
+  const coords = url?.href.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/)
+  const query = coords ? coords[1] + ',' + coords[2] :
+    url?.searchParams.get('destination') || url?.searchParams.get('query') || url?.searchParams.get('q') || address
+  if (!query && !url) return
+  const actions = document.createElement('div')
+  actions.className = 'map-actions'
+  const directions = document.createElement('a')
+  directions.href = url?.href || 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(query)
+  directions.target = '_blank'
+  directions.rel = 'noopener noreferrer'
+  directions.textContent = 'Como chegar'
+  actions.append(directions)
+  root.append(actions)
+  if (!query) return
+  const toggle = document.createElement('button')
+  toggle.type = 'button'
+  toggle.textContent = 'Ver mapa'
+  toggle.setAttribute('aria-expanded','false')
+  toggle.setAttribute('aria-controls','map')
+  actions.prepend(toggle)
+  const frame = document.createElement('iframe')
+  frame.id = 'map'
+  frame.hidden = true
+  frame.title = 'Mapa do local da formatura'
+  frame.referrerPolicy = 'no-referrer'
+  root.append(frame)
+  toggle.onclick = () => {
+    if (!frame.hasAttribute('src')) {
+      frame.src = 'https://www.google.com/maps?output=embed&hl=pt-BR&q=' + encodeURIComponent(query)
+    }
+    frame.hidden = !frame.hidden
+    toggle.textContent = frame.hidden ? 'Ver mapa' : 'Ocultar mapa'
+    toggle.setAttribute('aria-expanded', String(!frame.hidden))
+  }
+}

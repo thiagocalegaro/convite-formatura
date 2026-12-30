@@ -30,7 +30,7 @@ export function render(event) {
             <path d="M134 67q-7 3-8 24h16q-1-21-8-24" fill="#78f2b3"/>
           </g>
         </svg> ${rest.length ? `<span>${rest.join(' ')}</span>` : ''}</h1>
-        <p>Vem comemorar comigo a minha formatura em <strong>${event.course}</strong>!</p>
+        <p>Vem comemorar comigo a minha formatura!</p>
         <div class="aurora-details">
           <div>
             <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -1,6 +1,7 @@
 import { isMapsUrl } from './maps.js'
 const $ = s => document.querySelector(s)
 const endpoint = 'https://uxfkjlrbrskhkxjvfeml.supabase.co/functions/v1/admin'
+const inviteUrl = code => 'https://convite-formatura-lac-nu.vercel.app/#' + code
 const modal = $('#modal')
 const form = $('#guestForm')
 const party = $('#party')
@@ -185,6 +186,7 @@ function renderRows() {
     row.className = 'row'
     row.innerHTML = `<strong></strong><div class="answer"><span></span><small></small></div>
       <span class="places"></span><div class="actions"><button class="edit">Editar</button>
+      <button class="open" title="Abrir convite em outra aba">Abrir</button>
       <button class="get">Copiar link</button></div>`
     const find = s => row.querySelector(s)
     find('strong').textContent = guest.name
@@ -198,6 +200,29 @@ function renderRows() {
       button.setAttribute('aria-label',button.textContent + ' · ' + guest.name)
     }
     find('.edit').onclick = () => { if (!busy) guestModal(guest) }
+    find('.open').onclick = async e => {
+      if (busy) return
+      // Abrir no clique evita o bloqueio de pop-ups durante a consulta.
+      const tab = window.open('about:blank', '_blank')
+      if (!tab) {
+        errorBox().textContent = 'Permita abrir novas abas ou use Copiar link.'
+        return
+      }
+      let opened = false
+      try {
+        tab.opener = null
+        tab.sessionStorage.removeItem(storageKey)
+        tab.sessionStorage.removeItem(storageKey + '.time')
+        tab.document.title = 'Abrindo convite…'
+        await run('link', {id:guest.id}, result => {
+          if (tab.closed) return
+          tab.location.replace(inviteUrl(result.token))
+          opened = true
+        }, e.currentTarget)
+      } finally {
+        if (!opened) tab.close()
+      }
+    }
     find('.get').onclick = e => run('link',{id:guest.id}, result => {
       share(guest.name,result.token)
       copy()
@@ -268,7 +293,7 @@ $('#revoke').onsubmit = e => {
 }
 function share(name,token) {
   $('#share p').textContent = 'Envie este link somente para ' + name + '. Quem tiver acesso poderá alterar a resposta.'
-  $('#link').value = 'https://convite-formatura-lac-nu.vercel.app/#' + token
+  $('#link').value = inviteUrl(token)
   $('#feedback').textContent = ''
   show($('#share'),'Convite de ' + name)
   $('#link').select()

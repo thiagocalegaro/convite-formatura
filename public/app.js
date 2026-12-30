@@ -1,4 +1,4 @@
-import { isMapsUrl } from './maps.js'
+import { isMapsUrl, mountMap } from './maps.js'
 import { mountRSVP } from './rsvp.js'
 
 const app = document.querySelector('#app')
@@ -62,6 +62,7 @@ async function start() {
     if (event.place === '-') link.querySelector('b').textContent = 'Ver no Google Maps'
     locationBlock.replaceWith(link)
   }
+  mountMap(app.querySelector('.aurora-invite'), event)
   mountRSVP(document.querySelector('#rsvp'), guest, event.deadline, save, demo)
 }
 
