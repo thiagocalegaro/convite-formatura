@@ -4,19 +4,19 @@ O site tem três modelos em português. A página inicial mostra os exemplos e p
 
 ## Executar e publicar
 
-Sirva a pasta `public/` com um servidor HTTP local, por exemplo `python -m http.server 8000 --directory public`. Não há etapa de compilação. A Vercel publica essa mesma pasta pelo repositório GitHub. As fontes Inter e Fraunces incluem as respectivas licenças.
+Sirva a pasta `public/` com um servidor HTTP local, por exemplo `python -m http.server 8000 --directory public`. Não há etapa de compilação. A Vercel publica essa mesma pasta pelo repositório GitHub. A fonte Inter acompanha sua licença.
 
 O Supabase hospeda a migração de `supabase/migrations/` e a Edge Function `rsvp`. A função usa a credencial interna do Supabase e recebe o código do convite no corpo de um POST. As tabelas e a função SQL de resposta não permitem acesso direto por visitantes. Ao mudar de projeto, atualize o endereço em `public/app.js` e em `vercel.json`. O arquivo `supabase/tests/rsvp.sql` testa a migração em uma base vazia e reverte os dados.
 
 ## Configurar a festa
 
-Use o SQL Editor do Supabase com a conta do organizador. Troque os dados fictícios antes de executar. Escolha `jardim`, `cartaz` ou `aurora`. O texto de prazo é exibido no convite e `closes_at` define o instante de bloqueio. Mantenha os dois em acordo.
+Use o SQL Editor do Supabase com a conta do organizador. Troque os dados fictícios antes de executar. Escolha `orbita`, `cartaz` ou `aurora`. O texto de prazo é exibido no convite e `closes_at` define o instante de bloqueio. Mantenha os dois em acordo.
 
 ```sql
 insert into public.graduation_event (theme, details, closes_at)
 values (
-  'jardim',
-  '{"name":"Rafael Almeida","course":"Ciência da Computação","day":"24","month":"abril","year":"2027","weekday":"sábado","time":"20h","place":"Casa das Oliveiras","city":"Santa Maria, RS","deadline":"10 de abril"}',
+  'orbita',
+  '{"name":"Rafael Almeida","course":"Sistemas para Internet","day":"24","month":"abril","year":"2027","weekday":"sábado","time":"20h","place":"Casa das Oliveiras","city":"Santa Maria, RS","deadline":"10 de abril"}',
   '2027-04-11 00:00:00-03'
 )
 on conflict (id) do update set theme=excluded.theme, details=excluded.details, closes_at=excluded.closes_at;

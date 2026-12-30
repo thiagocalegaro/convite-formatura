@@ -1,7 +1,6 @@
 html,body { overflow: hidden; }
 #rsvp { display: none; }
-.garden,.aurora { padding-block: 20px; }
-.garden-return { width: 108px; }
+.aurora { padding-block: 20px; }
 .aurora-sky { width: 130%; left: -10%; }
 .aurora-details { margin-top: 36px; }
 .cartaz { padding-top: 32px; }

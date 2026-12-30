@@ -1,7 +1,7 @@
 -- Executar em banco de teste, após a migração. Tudo é revertido.
 begin;
 insert into public.graduation_event(theme,details,closes_at)
-values ('cartaz','{"name":"Rafael Almeida","course":"Ciência da Computação","day":"24","month":"abril","year":"2027","weekday":"sábado","time":"20h","place":"Casa das Oliveiras","city":"Santa Maria, RS","deadline":"10 de abril"}',now()+interval '1 hour');
+values ('cartaz','{"name":"Rafael Almeida","course":"Sistemas para Internet","day":"24","month":"abril","year":"2027","weekday":"sábado","time":"20h","place":"Casa das Oliveiras","city":"Santa Maria, RS","deadline":"10 de abril"}',now()+interval '1 hour');
 
 do $$
 declare

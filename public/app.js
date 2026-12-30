@@ -1,7 +1,7 @@
 import { mountRSVP } from './rsvp.js'
 
 const app = document.querySelector('#app')
-const designs = new Map([['jardim', 'Jardim'], ['cartaz', 'Cartaz'], ['aurora', 'Aurora']])
+const designs = new Map([['orbita', 'Órbita'], ['cartaz', 'Cartaz'], ['aurora', 'Aurora']])
 const endpoint = 'https://uxfkjlrbrskhkxjvfeml.supabase.co/functions/v1/rsvp'
 const token = location.hash.slice(1)
 
