@@ -71,6 +71,8 @@
 .map-actions button[hidden]{display:none}
 .map-help{color:var(--muted);font-size:.9rem;margin-top:12px}
 .map-help a{color:var(--accent);text-underline-offset:3px}
+.map-help:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.map-help select{color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:var(--radius);font:inherit;padding:10px;min-height:44px}
 #map { width:100%; height:clamp(240px,34vh,360px); margin-top:14px; border:1px solid var(--line); border-radius:var(--radius); background:var(--field); }
 .aurora-details svg {
   width: 1.42em;
