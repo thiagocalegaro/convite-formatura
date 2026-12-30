@@ -40,13 +40,31 @@ export function mountMap(root, event) {
   frame.title = 'Mapa do local da formatura'
   frame.referrerPolicy = 'strict-origin-when-cross-origin'
   frame.allowFullscreen = true
-  frame.loading = 'lazy'
-  root.append(frame)
+  const help = document.createElement('div')
+  help.className = 'map-help'
+  help.hidden = true
+  const pin = embed.match(/!2d(-?[\d.]+)!3d(-?[\d.]+)/)
+  const external = directions.cloneNode(false)
+  if (pin) {
+    external.href = 'https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent(pin[2] + ',' + pin[1])
+  }
+  external.textContent = 'Abrir no Google Maps'
+  help.append('Mapa bloqueado? ', external)
+  root.append(help, frame)
+  root.addEventListener('securitypolicyviolation', e => {
+    if (e.effectiveDirective === 'frame-src') {
+      frame.hidden = true
+      help.hidden = false
+      toggle.hidden = true
+    }
+  })
   toggle.onclick = () => {
+    frame.hidden = !frame.hidden
+    help.hidden = frame.hidden
     if (!frame.hasAttribute('src')) {
       frame.src = embed
     }
-    frame.hidden = !frame.hidden
     toggle.textContent = frame.hidden ? 'Ver mapa' : 'Ocultar mapa'
     toggle.setAttribute('aria-expanded', String(!frame.hidden))
   }
