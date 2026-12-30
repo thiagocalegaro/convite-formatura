@@ -1,3 +1,4 @@
+import { isMapsUrl } from './maps.js'
 import { mountRSVP } from './rsvp.js'
 
 const app = document.querySelector('#app')
@@ -50,6 +51,17 @@ async function start() {
     app.before(bar)
   }
   app.innerHTML = render(escapeEvent(event))
+  if (isMapsUrl(event.mapsUrl)) {
+    const locationBlock = app.querySelector('.aurora-details div:last-child')
+    const link = document.createElement('a')
+    link.href = event.mapsUrl
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.title = 'Abrir no Google Maps'
+    link.append(...locationBlock.childNodes)
+    if (event.place === '-') link.querySelector('b').textContent = 'Ver no Google Maps'
+    locationBlock.replaceWith(link)
+  }
   mountRSVP(document.querySelector('#rsvp'), guest, event.deadline, save, demo)
 }
 

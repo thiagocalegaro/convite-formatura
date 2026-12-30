@@ -48,6 +48,13 @@
           <option value="all">Todos os convites</option><option value="yes">Confirmados</option>
           <option value="pair">Com acompanhante</option><option value="pending">Pendentes</option><option value="no">Recusados</option>
         </select>
+        <select id="order" aria-label="Ordenar convidados">
+          <option value="new">Mais novos primeiro</option>
+          <option value="old">Mais antigos primeiro</option>
+          <option value="az">Nome de A a Z</option>
+          <option value="za">Nome de Z a A</option>
+          <option value="reply">Respostas recentes</option>
+        </select>
         <button id="refresh"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/></svg>Atualizar</button>
       </div>
       <p role="alert" id="error"></p>
@@ -86,6 +93,7 @@
       <div class="fields"><label>Data<input name="date" type="date" min="2000-01-01" max="2099-12-31"></label>
       <label>Horário<input type="time" name="time"></label></div>
       <label>Local<input name="place" maxlength="100"></label>
+      <label>Link do Google Maps (opcional)<input type="url" name="mapsUrl" maxlength="4096" placeholder="https://maps.app.goo.gl/…" spellcheck="false"></label>
       <label>Cidade e estado<input name="city" maxlength="100"></label>
       <label>Prazo de confirmação<input name="deadline" type="date" min="2000-01-01" max="2099-12-31"></label>
       <small>Até o fim do dia, no horário de Brasília. Em branco, sem prazo.</small>

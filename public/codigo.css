@@ -58,6 +58,9 @@
   color: var(--muted);
 }
 .aurora-details div { display: flex; gap: .75em; }
+.aurora-details a { display:flex; gap:.75em; color:inherit; text-decoration:none }
+.aurora-details a b { text-decoration:underline; text-underline-offset:.22em; text-decoration-color:var(--lilac) }
+.aurora-details a:hover b { color:var(--accent) }
 .aurora-details svg {
   width: 1.42em;
   height: 1.42em;
@@ -82,10 +85,10 @@
   }
 
   .aurora-details { gap: 14px 6cqw; }
-  .aurora-details div { display: grid; gap: .3em; }
+  .aurora-details :is(div,a) { display: grid; gap: .3em; }
 }
 @media (max-width: 360px) {
-  .aurora-details div { display: flex; gap: .65em; }
+  .aurora-details :is(div,a) { display: flex; gap: .65em; }
 }
 
 @font-face {

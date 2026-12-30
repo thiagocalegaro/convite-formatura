@@ -1,3 +1,4 @@
+import { isMapsUrl } from './maps.js'
 const $ = s => document.querySelector(s)
 const endpoint = 'https://uxfkjlrbrskhkxjvfeml.supabase.co/functions/v1/admin'
 const modal = $('#modal')
@@ -6,6 +7,8 @@ const party = $('#party')
 const guests = $('#list')
 const search = $('#search')
 const status = $('#status')
+const order = $('#order')
+const names = new Intl.Collator('pt-BR', {sensitivity:'base', numeric:true})
 const dateTime = new Intl.DateTimeFormat('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit', timeZone:'America/Sao_Paulo'})
 const months = Array.from({length:12}, (_,i) => new Date(2027,i,1).toLocaleString('pt-BR',{month:'long'}))
 let key = ''
@@ -133,6 +136,14 @@ function renderRows() {
   const filter = status.value
   const rows = data.guests.filter(g => normalize(g.name).includes(term) &&
     (filter === 'all' || filter === state(g) || (filter === 'pair' && g.withPartner)))
+  if (order.value === 'old') rows.reverse()
+  if (order.value === 'az' || order.value === 'za') {
+    const direction = order.value === 'az' ? 1 : -1
+    rows.sort((a,b) => direction * names.compare(a.name,b.name))
+  }
+  if (order.value === 'reply') {
+    rows.sort((a,b) => Date.parse(b.respondedAt || '1970-01-01') - Date.parse(a.respondedAt || '1970-01-01'))
+  }
   const focus = guests.contains(document.activeElement) ? document.activeElement.id : null
   const list = document.createDocumentFragment()
   for (const guest of rows) {
@@ -165,7 +176,7 @@ function renderRows() {
     ? 'Nenhum convite corresponde à busca ou ao filtro.' : 'Cadastre o primeiro convidado para gerar o link individual.'
   $('#count').textContent = rows.length + ' de ' + quantity(data.guests.length,'convite','convites')
 }
-search.oninput = status.onchange = () => {
+search.oninput = status.onchange = order.onchange = () => {
   renderRows()
   $('#scrollList').scrollTop = 0
 }
@@ -249,11 +260,17 @@ $('#settings').onclick = $('#complete').onclick = () => {
   }
   if (d.day !== '-') party.elements.date.value = [d.year,String(months.indexOf(d.month)+1).padStart(2,'0'),d.day.padStart(2,'0')].join('-')
   party.elements.deadline.value = data.deadline || ''
+  party.elements.mapsUrl.value = d.mapsUrl || ''
   show(party,'Dados da festa')
 }
 party.onsubmit = e => {
   e.preventDefault()
   const values = Object.fromEntries(new FormData(party))
+  if (values.mapsUrl && !isMapsUrl(values.mapsUrl)) {
+    errorBox().textContent = 'Cole o link HTTPS gerado pelo Google Maps em Compartilhar.'
+    party.elements.mapsUrl.focus()
+    return
+  }
   if (values.date && values.deadline > values.date) {
     errorBox().textContent = 'O prazo deve ser até a data da festa.'
     return

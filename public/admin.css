@@ -60,6 +60,8 @@ ul{padding:0}
 #scrollList .row{padding-right:12px}
 .columns{position:sticky;top:0;z-index:1;background:#15191b}
 @media(max-width:850px){
+  .tools{flex-wrap:wrap}
+  .tools #search{max-width:none}
   #scrollList{max-height:52dvh;scroll-padding-top:0}
 }
 li strong,dialog p{overflow-wrap:anywhere}
@@ -101,6 +103,7 @@ dialog [role=alert]{margin-top:16px}
   .tools{flex-wrap:wrap;margin-bottom:10px}
   #search{max-width:none}
   select{flex:1;font-size:14px;padding:9px}
+  .tools #order{flex-basis:100%;order:1}
   .columns{display:none}
   .row{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding-block:18px}
   .answer{grid-column:1;grid-row:2}

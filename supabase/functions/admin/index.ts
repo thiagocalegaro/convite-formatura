@@ -1,3 +1,15 @@
+function isMapsUrl(value: unknown) {
+  if (typeof value !== 'string' || value.length > 4096) return false
+  try {
+    const u = new URL(value)
+    if (u.protocol !== 'https:' || u.username || u.password || u.port) return false
+    return u.hostname === 'maps.app.goo.gl' && u.pathname.length > 1 ||
+      u.hostname === 'goo.gl' && u.pathname.startsWith('/maps/') ||
+      /^maps\.google\.com(\.br)?$/.test(u.hostname) ||
+      /^(www\.)?google\.com(\.br)?$/.test(u.hostname) && /^\/maps(\/|$)/.test(u.pathname)
+  } catch { return false }
+}
+
 const headers = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -28,10 +40,13 @@ function parse(action: string, input: Record<string,unknown>) {
     const deadline = date(clean(input.deadline));
     if (when && deadline && deadline > when) throw Error();
     const time = clean(input.time);
+    const mapsUrl = input.mapsUrl ?? "";
+    if (mapsUrl !== "" && !isMapsUrl(mapsUrl)) throw Error();
     if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw Error();
     return {
       deadline: deadline?.toISOString().slice(0,10) ?? null,
       details: {
+        ...(mapsUrl ? { mapsUrl } : {}),
         name: clean(input.name) || "Convite", course: "Sistemas para Internet",
         day: when ? String(when.getUTCDate()) : "-",
         month: when ? months[when.getUTCMonth()] : "-",
@@ -51,7 +66,7 @@ function parse(action: string, input: Record<string,unknown>) {
 }
 
 async function readBody(request: Request) {
-  const limit = 2048;
+  const limit = 8192;
   if (!request.body || Number(request.headers.get("content-length")) > limit) return null;
   const bytes = new Uint8Array(limit);
   let used = 0;
