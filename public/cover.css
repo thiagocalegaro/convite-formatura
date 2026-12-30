@@ -1,0 +1,9 @@
+html,body { overflow: hidden; }
+#rsvp { display: none; }
+.garden,.aurora { padding-block: 20px; }
+.garden-return { width: 108px; }
+.aurora-sky { width: 130%; left: -10%; }
+.aurora-details { margin-top: 36px; }
+.cartaz { padding-top: 32px; }
+.cartaz-resposta { padding: 0; }
+.cartaz-corpo { border-bottom: none; }

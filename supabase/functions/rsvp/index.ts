@@ -1,0 +1,84 @@
+const headers = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+};
+
+function reply(body: unknown, status = 200) {
+  return Response.json(body, { status, headers });
+}
+
+// Enforce the limit even when a client omits Content-Length.
+async function readBody(request: Request) {
+  const limit = 2048;
+  if (!request.body || Number(request.headers.get("content-length")) > limit) return null;
+  const bytes = new Uint8Array(limit);
+  let used = 0;
+  for await (const chunk of request.body) {
+    if (used + chunk.length > limit) return null;
+    bytes.set(chunk, used);
+    used += chunk.length;
+  }
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, used)));
+}
+
+function parameters(input: unknown) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const { token, attending, partnerName } = input as Record<string, unknown>;
+  if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return null;
+  if (Object.keys(input).some((k) => !["token", "attending", "partnerName"].includes(k))) return null;
+
+  if (attending === undefined && partnerName === undefined) return { p_token: token };
+  if (typeof attending !== "boolean") return null;
+  let name = null;
+  if (partnerName != null) {
+    if (!attending || typeof partnerName !== "string" || /[\p{Cc}\p{Cs}]/u.test(partnerName)) return null;
+    name = partnerName.trim();
+    if (!name || [...name].length > 100) return null;
+  }
+  return { p_token: token, p_attending: attending, p_partner_name: name };
+}
+
+function serverHeaders(): Record<string, string> {
+  const key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}")?.default;
+  if (typeof key === "string" && key) {
+    return { apikey: key, "Content-Type": "application/json" };
+  }
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!legacy) throw new Error("Missing server credentials");
+  return { apikey: legacy, Authorization: `Bearer ${legacy}`, "Content-Type": "application/json" };
+}
+
+Deno.serve(async (request: Request) => {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  if (request.method !== "POST") return reply({ error: "method" }, 405);
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return reply({ error: "invalid" }, 415);
+  }
+
+  const args = parameters(await readBody(request).catch(() => null));
+  if (!args) return reply({ error: "invalid" }, 400);
+
+  try {
+    const base = Deno.env.get("SUPABASE_URL");
+    const response = await fetch(`${base}/rest/v1/rpc/invitation_rsvp`, {
+      method: "POST",
+      headers: serverHeaders(),
+      body: JSON.stringify(args),
+      signal: AbortSignal.timeout(8000),
+      redirect: "error",
+    });
+    if (!response.ok) return reply({ error: "unavailable" }, 503);
+    const result = await response.json();
+    if (result === null) return reply({ error: "not_found" }, 404);
+    if (result.error === "closed") return reply({ error: "closed" }, 409);
+    if (result.error === "invalid") return reply({ error: "invalid" }, 400);
+    const { guestName, attending, partnerName, closed, theme, event } = result;
+    if (typeof guestName !== "string" || !event) return reply({ error: "unavailable" }, 503);
+    return reply({ guestName, attending, partnerName, closed, theme, event });
+  } catch {
+    return reply({ error: "unavailable" }, 503);
+  }
+});

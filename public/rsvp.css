@@ -1,0 +1,113 @@
+#rsvp {
+  color: var(--ink);
+  font: 450 1rem/1.45 var(--body-font);
+  text-align: left;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+#rsvp [hidden] { display: none; }
+#rsvp h2 {
+  margin: 0;
+  font: 670 clamp(1.65rem, 8.4cqw, 2.4rem)/1.12 var(--title-font);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  scroll-margin-block: 2rem;
+}
+.garden #rsvp h2 { font-weight: 470; letter-spacing: -.025em; }
+.rsvp-note {
+  font-size: .96rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: .55rem 0 0;
+}
+#rsvp fieldset {
+  border: none;
+  padding: 0;
+  margin: 1.6rem 0 0;
+  min-width: 0;
+  display: grid;
+  gap: .65rem;
+}
+.rsvp-option, .rsvp-partner input {
+  display: flex;
+  align-items: center;
+  padding: .8rem 1rem;
+  min-height: 54px;
+  font-weight: 500;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.rsvp-option { gap: .85rem; cursor: pointer; }
+.rsvp-option input {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+  margin: 0;
+  appearance: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  cursor: inherit;
+}
+.rsvp-option input:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 4px var(--selected);
+}
+.rsvp-option:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--selected);
+  color: var(--accent);
+}
+.rsvp-partner {
+  margin-top: .5rem;
+  font-size: .93rem;
+  font-weight: 600;
+}
+.rsvp-partner input {
+  margin-top: .42rem;
+  font-size: 1rem;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+}
+#rsvp-error { font-weight: 600; font-size: .94rem; margin: 1rem 0 0; }
+#rsvp-error:empty { margin: 0; }
+#rsvp button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .82rem;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 1.35rem;
+  padding: .75rem;
+  font-weight: 650;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#rsvp .rsvp-secondary {
+  margin-top: .35rem;
+  min-height: 44px;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+#rsvp :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#rsvp button:disabled, #rsvp fieldset:disabled label { opacity: .72; cursor: progress; }
+@media (hover: hover) {
+  .rsvp-option:hover { border-color: var(--accent); }
+  #rsvp button:enabled:hover { background: color-mix(in srgb, var(--accent), var(--ink) 22%); }
+  #rsvp .rsvp-secondary:enabled:hover { background: var(--selected); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rsvp-option, #rsvp button { transition: background-color .17s ease-out, border-color .17s ease-out; }
+}
+@media (forced-colors: active) {
+  .rsvp-option input { appearance: auto; }
+  #rsvp button { border-color: ButtonText; }
+}

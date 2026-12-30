@@ -1,0 +1,23 @@
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Fraunces;src:url(/fonts/fraunces-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Fraunces;src:url(/fonts/fraunces-latin-wght-italic.woff2) format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:Inter, sans-serif;color:#171a25}
+button,input{font:inherit}
+button,a{touch-action:manipulation}
+button{cursor:pointer}
+.notice{max-width:36rem;margin:22vh auto 0;padding:1.5rem;text-align:center;line-height:1.6}
+.notice button{background:#252c41;color:white;border:0;border-radius:8px;padding:12px 22px}
+body:has(.preview){--preview-height:44px}
+.preview{position:relative;z-index:10;display:flex;height:44px;align-items:center;justify-content:center;gap:28px;background:#191b22;color:#eeeef2;font:500 13px/1 Inter,sans-serif;letter-spacing:normal}
+.preview span{color:#cacbd3}
+.preview a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:inherit;text-decoration:none;padding:0 8px;gap:8px}
+.preview a:hover,.preview a:focus-visible{color:white;text-decoration:underline;text-underline-offset:4px}
+.preview svg{height:16px;width:16px}
+.preview .designs{display:flex;gap:6px}
+.preview a[aria-current]{box-shadow:inset 0 -2px white;font-weight:700}
+@media(max-width:650px){
+  .preview{justify-content:space-between;padding:0 12px;gap:4px;font-size:12px}
+  .preview .designs{display:none}
+  .preview a{padding:0}
+}
