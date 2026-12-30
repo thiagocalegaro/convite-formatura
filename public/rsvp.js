@@ -38,7 +38,7 @@ export function mountRSVP(root, guest, deadline, save, demo) {
 
   function start() {
     title.textContent = guest.guestName + ', você vem?'
-    note.textContent = 'Responda até ' + deadline + '.'
+    note.textContent = deadline === '-' ? 'Confirme sua presença abaixo.' : 'Responda até ' + deadline + '.'
     edit.hidden = true
     form.hidden = false
     cancel.hidden = guest.attending === null
@@ -70,7 +70,7 @@ export function mountRSVP(root, guest, deadline, save, demo) {
       : guest.guestName + ', vou sentir sua falta.'
     if (demo) note.textContent += ' Esta resposta é só uma simulação.'
     else if (guest.closed) note.textContent += ' O prazo para alterações terminou.'
-    else note.textContent += ' Você pode alterar a resposta por este link até ' + deadline + '.'
+    else note.textContent += ' Você pode alterar a resposta por este link' + (deadline === '-' ? '.' : ' até ' + deadline + '.')
   }
 
   edit.onclick = () => { start(); title.focus() }

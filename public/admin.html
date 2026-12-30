@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Convidados · Formatura</title>
+  <link rel="icon" href="/capelo.svg">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><svg viewBox="0 0 40 32" width="34" height="30" aria-hidden="true"><path d="M12 7 3 16l9 9M28 7l9 9-9 9M24 2l-8 28"/></svg>Formatura</div>
+    <nav hidden><button id="settings">Dados da festa</button><button id="logout">Sair</button></nav>
+  </div></header>
+  <main class="wrap">
+    <section id="login">
+      <svg class="lock" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="16" rx="3"/><path d="M10 13V9a6 6 0 0 1 12 0v4M16 20v3"/></svg>
+      <h1>Área do organizador</h1>
+      <p>Use sua chave de acesso para gerenciar os convites e ver quem vai à formatura.</p>
+      <form id="auth" method="post">
+        <label>Chave de acesso<input id="key" type="password" required autocomplete="current-password" spellcheck="false"></label>
+        <button class="primary">Entrar no painel</button>
+        <p role="alert"></p>
+      </form>
+    </section>
+    <section id="panel" hidden>
+      <div class="heading"><h1>Convidados<span>_</span></h1><button id="new" class="primary">+ Novo convidado</button></div>
+      <div id="hint" hidden>Os convites mostram “A definir” nos dados em aberto. <button id="complete">Preencher dados da festa</button></div>
+      <section class="summary" aria-label="Resumo da festa">
+        <div class="total"><div><strong id="total">0</strong><b>Pessoas confirmadas</b></div><p id="breakdown"></p></div>
+        <div class="responses">
+          <div id="progress" aria-hidden="true"><i></i><i></i></div>
+          <dl>
+            <div><dt>Convites</dt><dd id="all"></dd></div>
+            <div><dt>Confirmados</dt><dd id="yes"></dd></div>
+            <div><dt>Pendentes</dt><dd id="pending"></dd></div>
+            <div><dt>Recusados</dt><dd id="no"></dd></div>
+          </dl>
+        </div>
+      </section>
+      <div class="tools">
+        <input id="search" type="search" aria-label="Buscar por nome" placeholder="Buscar por nome">
+        <select id="status" aria-label="Filtrar respostas">
+          <option value="all">Todos os convites</option><option value="yes">Confirmados</option>
+          <option value="pair">Com acompanhante</option><option value="pending">Pendentes</option><option value="no">Recusados</option>
+        </select>
+        <button id="refresh"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/></svg>Atualizar</button>
+      </div>
+      <p role="alert" id="error"></p>
+      <div class="columns row" aria-hidden="true"><span>Convidado</span><span>Resposta</span><span>Pessoas</span><span>Convite</span></div>
+      <ul id="list" aria-label="Convidados"></ul>
+      <p id="empty"></p>
+      <footer><span id="count"></span><span id="updated"></span></footer>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="title">
+    <div class="heading"><h2 id="title"></h2><button id="close" aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <form id="guestForm">
+      <label>Nome do convidado<input name="name" maxlength="100" required autocomplete="off"></label>
+      <p id="duplicate" hidden>Já existe um convite com esse nome. Continue apenas se for outra pessoa.</p>
+      <button class="primary"></button>
+      <button type="button" id="remove" class="danger">Revogar convite</button>
+    </form>
+    <form id="revoke"><p></p><button class="danger">Confirmar revogação</button></form>
+    <section id="share"><p></p><label>Link individual<input readonly id="link" spellcheck="false"></label>
+      <button id="copy" class="primary">Copiar link</button><p id="feedback" role="status"></p>
+      <button id="another">Cadastrar outro convidado</button>
+    </section>
+    <form id="party">
+      <p>As alterações valem para todos os links. Deixe em branco o que ainda não definiu.</p>
+      <label>Nome do formando<input name="name" maxlength="100" placeholder="Como vai aparecer no convite"></label>
+      <div class="fields"><label>Data<input name="date" type="date" min="2000-01-01" max="2099-12-31"></label>
+      <label>Horário<input type="time" name="time"></label></div>
+      <label>Local<input name="place" maxlength="100"></label>
+      <label>Cidade e estado<input name="city" maxlength="100"></label>
+      <label>Prazo de confirmação<input name="deadline" type="date" min="2000-01-01" max="2099-12-31"></label>
+      <small>Até o fim do dia, no horário de Brasília. Em branco, sem prazo.</small>
+      <button class="primary">Salvar dados</button>
+    </form>
+    <p role="alert"></p>
+  </dialog>
+</body>
+</html>

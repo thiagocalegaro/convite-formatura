@@ -1,0 +1,252 @@
+const $ = s => document.querySelector(s)
+const endpoint = 'https://uxfkjlrbrskhkxjvfeml.supabase.co/functions/v1/admin'
+const modal = $('#modal')
+const form = $('#guestForm')
+const party = $('#party')
+const guests = $('#list')
+const search = $('#search')
+const status = $('#status')
+const dateTime = new Intl.DateTimeFormat('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit', timeZone:'America/Sao_Paulo'})
+const months = Array.from({length:12}, (_,i) => new Date(2027,i,1).toLocaleString('pt-BR',{month:'long'}))
+let key = ''
+let data
+let busy = false
+let editing
+let lastActivity = Date.now()
+let version = 0
+
+// A chave só fica na memória desta página. Nada vai para a URL ou armazenamento local.
+function logout() {
+  key = ''
+  data = editing = null
+  version++
+  if (modal.open) modal.close()
+  $('#key').value = $('#link').value = search.value = ''
+  form.reset()
+  party.reset()
+  guests.replaceChildren()
+  location.replace('/admin')
+}
+$('#logout').onclick = logout
+window.addEventListener('pageshow', e => { if (e.persisted) logout() })
+for (const event of ['pointerdown','keydown','scroll']) {
+  window.addEventListener(event, () => { lastActivity = Date.now() }, {passive:true})
+}
+
+function errorBox() {
+  return modal.open ? $('#modal [role=alert]') : data ? $('#error') : $('#auth [role=alert]')
+}
+
+async function run(action, input, success, button) {
+  if (busy) return
+  busy = true
+  const session = version
+  if (button) button.disabled = true
+  errorBox().textContent = ''
+  try {
+    const response = await fetch(endpoint, {
+      method:'POST', credentials:'omit', cache:'no-store', redirect:'error',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ key, action, input }), signal:AbortSignal.timeout(15000)
+    })
+    if (session !== version) return
+    if (response.status === 401) {
+      if (data) return logout()
+      key = ''
+      errorBox().textContent = 'Chave inválida. Confira a chave de acesso e tente novamente.'
+      $('#key').select()
+      return
+    }
+    const result = await response.json()
+    if (!response.ok) {
+      if (response.status !== 400) throw Error()
+      errorBox().textContent = ({
+        missing:'Esse convite já foi revogado. Atualize a lista.',
+        legacy:'O link antigo não está disponível. Revogue o convite e cadastre novamente.'
+      })[result.error] || 'Confira os dados e tente novamente.'
+      return
+    }
+    if (result.guests) {
+      data = {guests:result.guests, details:result.details, deadline:result.deadline}
+      update()
+    }
+    success?.(result)
+  } catch {
+    if (session === version) errorBox().textContent = action === 'add'
+      ? 'Não foi possível verificar o cadastro. Atualize a lista antes de tentar novamente.'
+      : 'Não foi possível atualizar os dados. Confira sua conexão e tente novamente.'
+  } finally {
+    if (button) button.disabled = false
+    busy = false
+  }
+}
+
+$('#auth').onsubmit = e => {
+  e.preventDefault()
+  if (busy) return
+  key = $('#key').value.trim()
+  run('list', {}, () => {
+    $('#key').value = ''
+    $('#login').hidden = true
+    $('nav').hidden = $('#panel').hidden = false
+    $('#new').focus({preventScroll:true})
+  }, e.submitter)
+}
+
+function refresh() {
+  if (data && !busy && !modal.open && !document.hidden) run('list',{},null,$('#refresh'))
+}
+$('#refresh').onclick = refresh
+function tick() {
+  if (data && Date.now() - lastActivity >= 30 * 60 * 1000) return logout()
+  refresh()
+}
+setInterval(tick,30000)
+document.addEventListener('visibilitychange',tick)
+
+const state = g => g.attending === null ? 'pending' : g.attending ? 'yes' : 'no'
+const places = g => g.attending ? 1 + Number(g.withPartner) : 0
+const quantity = (n,singular,plural) => n + ' ' + (n === 1 ? singular : plural)
+const normalize = s => s.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')
+function update() {
+  const all = data.guests.length
+  const yes = data.guests.filter(g => g.attending).length
+  const no = data.guests.filter(g => g.attending === false).length
+  const total = data.guests.reduce((sum,g) => sum + places(g),0)
+  $('#all').textContent = all
+  $('#total').textContent = total
+  $('.total b').textContent = total === 1 ? 'Pessoa confirmada' : 'Pessoas confirmadas'
+  $('#yes').textContent = yes
+  $('#pending').textContent = all - yes - no
+  $('#no').textContent = no
+  $('#breakdown').textContent = quantity(yes,'convidado','convidados') + ' + ' + quantity(total-yes,'acompanhante','acompanhantes')
+  $('#progress i').style.width = (yes*100/(all || 1))+'%'
+  $('#progress i:last-child').style.width = (no*100/(all || 1))+'%'
+  const d = data.details
+  $('#hint').hidden = d && ![d.day,d.time,d.place].includes('-')
+  $('#updated').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR')
+  renderRows()
+}
+
+function renderRows() {
+  const term = normalize(search.value)
+  const filter = status.value
+  const rows = data.guests.filter(g => normalize(g.name).includes(term) &&
+    (filter === 'all' || filter === state(g) || (filter === 'pair' && g.withPartner)))
+  const focus = guests.contains(document.activeElement) ? document.activeElement.id : null
+  const list = document.createDocumentFragment()
+  for (const guest of rows) {
+    const row = document.createElement('li')
+    row.className = 'row'
+    row.innerHTML = `<strong></strong><div class="answer"><span></span><small></small></div>
+      <span class="places"></span><div class="actions"><button class="edit">Editar</button>
+      <button class="get">Copiar link</button></div>`
+    const find = s => row.querySelector(s)
+    find('strong').textContent = guest.name
+    const answer = find('.answer span')
+    answer.className = state(guest)
+    answer.textContent = {pending:'Pendente',yes:guest.withPartner?'Com acompanhante':'Confirmado',no:'Recusado'}[state(guest)]
+    if (guest.respondedAt) find('small').textContent = dateTime.format(new Date(guest.respondedAt))
+    find('.places').textContent = quantity(places(guest),'pessoa','pessoas')
+    for (const button of row.querySelectorAll('button')) {
+      button.id = button.className + '-' + guest.id
+      button.setAttribute('aria-label',button.textContent + ' · ' + guest.name)
+    }
+    find('.edit').onclick = () => { if (!busy) guestModal(guest) }
+    find('.get').onclick = e => run('link',{id:guest.id}, result => {
+      share(guest.name,result.token)
+      copy()
+    },e.currentTarget)
+    list.append(row)
+  }
+  guests.replaceChildren(list)
+  if (focus) document.getElementById(focus)?.focus({preventScroll:true})
+  $('#empty').textContent = rows.length ? '' : data.guests.length
+    ? 'Nenhum convite corresponde à busca ou ao filtro.' : 'Cadastre o primeiro convidado para gerar o link individual.'
+  $('#count').textContent = rows.length + ' de ' + quantity(data.guests.length,'convite','convites')
+}
+search.oninput = status.onchange = renderRows
+
+function show(section,title) {
+  $('#title').textContent = title
+  for (const child of modal.querySelectorAll('form,section')) child.hidden = child !== section
+  $('#modal [role=alert]').textContent = ''
+  if (!modal.open) modal.showModal()
+  section.querySelector('input,button')?.focus()
+}
+$('#close').onclick = () => { if (!busy) modal.close() }
+modal.oncancel = e => { if (busy) e.preventDefault() }
+modal.onclose = () => { $('#link').value = ''; editing = null }
+
+function guestModal(guest) {
+  editing = guest
+  form.elements.name.value = guest?.name || ''
+  $('#duplicate').hidden = true
+  $('#remove').hidden = !guest
+  form.querySelector('.primary').textContent = guest ? 'Salvar nome' : 'Cadastrar e gerar link'
+  show(form, guest ? 'Editar convidado' : 'Novo convidado')
+}
+$('#new').onclick = $('#another').onclick = () => { if (!busy) guestModal(null) }
+form.oninput = () => {
+  $('#duplicate').hidden = !data.guests.some(g => g.id !== editing?.id && normalize(g.name) === normalize(form.elements.name.value))
+}
+form.onsubmit = e => {
+  e.preventDefault()
+  const name = form.elements.name.value.trim()
+  if (!name) { errorBox().textContent = 'Informe o nome do convidado.'; return }
+  run(editing ? 'rename':'add',{id:editing?.id,name}, result => {
+    if (editing) return modal.close()
+    search.value = ''
+    status.value = 'all'
+    renderRows()
+    share(name,result.token)
+  },e.submitter)
+}
+$('#remove').onclick = () => {
+  if (busy) return
+  $('#revoke p').textContent = 'O link de ' + editing.name + ' deixará de funcionar. O convite e a resposta sairão da lista e dos totais.'
+  show($('#revoke'),'Revogar convite?')
+}
+$('#revoke').onsubmit = e => {
+  e.preventDefault()
+  run('revoke',{id:editing.id},()=>modal.close(),e.submitter)
+}
+function share(name,token) {
+  $('#share p').textContent = 'Envie este link somente para ' + name + '. Quem tiver acesso poderá alterar a resposta.'
+  $('#link').value = 'https://convite-formatura-lac-nu.vercel.app/#' + token
+  $('#feedback').textContent = ''
+  show($('#share'),'Convite de ' + name)
+  $('#link').select()
+}
+async function copy() {
+  try {
+    await navigator.clipboard.writeText($('#link').value)
+    $('#feedback').textContent = 'Link copiado!'
+  } catch {
+    $('#link').select()
+    $('#feedback').textContent = 'Copie o link selecionado acima.'
+  }
+}
+$('#copy').onclick = copy
+$('#link').onclick = e => e.target.select()
+
+$('#settings').onclick = $('#complete').onclick = () => {
+  if (busy) return
+  const d = data.details
+  party.reset()
+  for (const name of ['name','time','place','city']) {
+    party.elements[name].value = d[name] === '-' || (name === 'name' && d[name] === 'Convite') ? '' : d[name]
+  }
+  if (d.day !== '-') party.elements.date.value = [d.year,String(months.indexOf(d.month)+1).padStart(2,'0'),d.day.padStart(2,'0')].join('-')
+  party.elements.deadline.value = data.deadline || ''
+  show(party,'Dados da festa')
+}
+party.onsubmit = e => {
+  e.preventDefault()
+  const values = Object.fromEntries(new FormData(party))
+  if (values.date && values.deadline > values.date) {
+    errorBox().textContent = 'O prazo deve ser até a data da festa.'
+    return
+  }
+  run('event', values, () => modal.close(), e.submitter)
+}

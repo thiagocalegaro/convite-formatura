@@ -3,3 +3,7 @@ project_id = "convite-formatura"
 [functions.rsvp]
 # Access is scoped by the random invitation token in the POST body.
 verify_jwt = false
+
+[functions.admin]
+# A chave do organizador é validada a cada chamada.
+verify_jwt = false

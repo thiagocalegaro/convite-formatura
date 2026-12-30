@@ -8,33 +8,24 @@ Sirva a pasta `public/` com um servidor HTTP local, por exemplo `python -m http.
 
 O Supabase hospeda a migração de `supabase/migrations/` e a Edge Function `rsvp`. A função usa a credencial interna do Supabase e recebe o código do convite no corpo de um POST. As tabelas e a função SQL de resposta não permitem acesso direto por visitantes. Ao mudar de projeto, atualize o endereço em `public/app.js` e em `vercel.json`. O arquivo `supabase/tests/rsvp.sql` testa a migração em uma base vazia e reverte os dados.
 
-## Configurar a festa
+## Painel do organizador
 
-Use o SQL Editor do Supabase com a conta do organizador. Troque os dados fictícios antes de executar. Use `codigo`. O texto de prazo é exibido no convite e `closes_at` define o instante de bloqueio. Mantenha os dois em acordo.
+Abra `/admin` (ou `/admin.html` no servidor local) e insira a chave privada do organizador. Use **Dados da festa** para atualizar os links existentes. Os campos de data e local ficam em aberto até o preenchimento. Sem prazo, o sistema aceita respostas por tempo indeterminado. Quando informado, o prazo inclui o dia inteiro no fuso de São Paulo.
 
-```sql
-insert into public.graduation_event (theme, details, closes_at)
-values (
-  'codigo',
-  '{"name":"Rafael Almeida","course":"Sistemas para Internet","day":"24","month":"abril","year":"2027","weekday":"sábado","time":"20h","place":"Casa das Oliveiras","city":"Santa Maria, RS","deadline":"10 de abril"}',
-  '2027-04-11 00:00:00-03'
-)
-on conflict (id) do update set theme=excluded.theme, details=excluded.details, closes_at=excluded.closes_at;
-```
+Em **Novo convidado**, digite só o nome principal e escolha **Cadastrar e gerar link**. O botão **Copiar link** recupera o mesmo endereço a qualquer momento. Quem tiver o link pode ver e editar aquela resposta. Corrigir o nome mantém o link. Revogar desativa o link, remove a resposta dos totais e preserva a linha no banco.
 
-## Emitir links e consultar respostas
+O total inclui um lugar por convidado confirmado e mais um se ele levar o par. Pendentes e recusas não ocupam lugares. Os filtros afetam só a lista. O painel atualiza os números ao voltar à aba ou a cada 30 segundos com a página visível.
 
-Substitua o domínio pelo endereço de produção e os exemplos pelos amigos. Execute uma única vez por lista e guarde o resultado em local privado. O banco armazena só o hash do código, sem possibilidade de consultar o link depois. Quem tiver o link pode consultar e editar a resposta. Para substituir um link perdido, revogue o anterior pelo ID e emita outro.
+## Acesso administrativo
+
+A Edge Function `admin` valida a chave em toda operação. O navegador mantém a chave em memória até sair, recarregar ou encerrar a sessão por inatividade. Mantenha a chave em um gerenciador de senhas. Não publique chaves, links ou listas de convidados.
+
+Para provisionar ou trocar a chave, gere 32 bytes aleatórios em hexadecimal minúsculo em ambiente privado. Calcule localmente o SHA-256 da **string** de 64 caracteres em UTF-8. No SQL Editor, use apenas o resumo hexadecimal na consulta abaixo. Trocar a chave administrativa mantém os links individuais. Preserve a coluna `link_key` nos backups privados.
 
 ```sql
-select nome, 'https://seu-dominio.vercel.app/#' || private.issue_invitation(nome) as convite
-from (values ('Marina'), ('Pedro')) as amigos(nome);
-
-select id, guest_name, attending, with_partner, responded_at,
-       case when attending then 1 + with_partner::int else 0 end as lugares
-from public.invitations where revoked_at is null order by guest_name;
-
--- update public.invitations set revoked_at=now() where id='UUID DO CONVITE';
+insert into private.invite_admin (access_hash)
+values (decode('RESUMO_HEXADECIMAL', 'hex'))
+on conflict (singleton) do update set access_hash = excluded.access_hash;
 ```
 
-O campo `attending` fica nulo até a primeira resposta. Evite salvar listas, links privados ou credenciais no repositório público.
+Os links administrativos usam HMAC-SHA256 do UUID de cada convite com uma chave independente no banco. Somente o hash do código é gravado na linha do convidado. Os convites devem ser emitidos pelo painel para serem recuperáveis. Ao migrar de projeto, publique as duas funções, ajuste o endereço também em `public/admin.js` e aplique as migrações em ordem.

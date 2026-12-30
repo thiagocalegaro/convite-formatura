@@ -15,6 +15,8 @@ const detalhes = `<div class="codigo-fundo" aria-hidden="true">
 
 export function render(event) {
   const [first, ...rest] = event.name.trim().split(/\s+/)
+  const date = event.day === '-' ? 'Data a definir' : `${event.day} de ${event.month} de ${event.year}`
+  const time = event.time === '-' ? 'Horário a definir' : `às ${event.time}`
   return `<div class="aurora">
     ${detalhes}
     <div class="aurora-stage">
@@ -35,14 +37,14 @@ export function render(event) {
               <rect x="3" y="5" height="16" width="18" rx="3"/>
               <path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2"/>
             </svg>
-            <span><b>${event.day} de ${event.month} de ${event.year}</b>${event.weekday} às ${event.time}</span>
+            <span><b>${date}</b>${event.weekday === '-' ? '' : event.weekday + ' '}${time}</span>
           </div>
           <div>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/>
               <circle cx="12" cy="10" r="2.75"/>
             </svg>
-            <span><b>${event.place}</b>${event.city}</span>
+            <span><b>${event.place === '-' ? 'Local a definir' : event.place}</b>${event.city === '-' ? '' : event.city}</span>
           </div>
         </div>
       </header>
