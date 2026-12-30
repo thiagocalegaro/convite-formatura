@@ -113,3 +113,9 @@ dialog [role=alert]{margin-top:16px}
   dialog{padding:18px}
 }
 @media(max-width:380px){.fields{display:grid}.top .brand svg{display:none}#new{width:100%}}
+button svg{flex:none;stroke-width:1.8}
+.actions button,nav button,#new,#refresh,#complete,#close{width:44px;min-height:44px;padding:0;flex:none}
+.actions{gap:5px}
+.actions .get,.actions .open{color:var(--green)}
+#complete{display:inline-flex;vertical-align:middle}
+@media(max-width:690px){.actions{justify-content:flex-end}}

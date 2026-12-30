@@ -16,7 +16,8 @@ export function mountMap(root, event) {
   const coords = url?.href.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/)
   const query = coords ? coords[1] + ',' + coords[2] :
     url?.searchParams.get('destination') || url?.searchParams.get('query') || url?.searchParams.get('q') || address
-  if (!query && !url) return
+  const embed = event.embedUrl?.startsWith('https://www.google.com/maps/embed?pb=!') ? event.embedUrl : null
+  if (!query && !url && !embed) return
   const actions = document.createElement('div')
   actions.className = 'map-actions'
   const directions = document.createElement('a')
@@ -24,9 +25,9 @@ export function mountMap(root, event) {
   directions.target = '_blank'
   directions.rel = 'noopener noreferrer'
   directions.textContent = 'Como chegar'
-  actions.append(directions)
+  if (query || url) actions.append(directions)
   root.append(actions)
-  if (!query) return
+  if (!embed) return
   const toggle = document.createElement('button')
   toggle.type = 'button'
   toggle.textContent = 'Ver mapa'
@@ -37,11 +38,13 @@ export function mountMap(root, event) {
   frame.id = 'map'
   frame.hidden = true
   frame.title = 'Mapa do local da formatura'
-  frame.referrerPolicy = 'no-referrer'
+  frame.referrerPolicy = 'strict-origin-when-cross-origin'
+  frame.allowFullscreen = true
+  frame.loading = 'lazy'
   root.append(frame)
   toggle.onclick = () => {
     if (!frame.hasAttribute('src')) {
-      frame.src = 'https://www.google.com/maps?output=embed&hl=pt-BR&q=' + encodeURIComponent(query)
+      frame.src = embed
     }
     frame.hidden = !frame.hidden
     toggle.textContent = frame.hidden ? 'Ver mapa' : 'Ocultar mapa'

@@ -41,12 +41,16 @@ function parse(action: string, input: Record<string,unknown>) {
     if (when && deadline && deadline > when) throw Error();
     const time = clean(input.time);
     const mapsUrl = input.mapsUrl ?? "";
+    const embedUrl = input.embedUrl ?? "";
+    if (typeof embedUrl !== "string" || embedUrl.length > 6000 ||
+        (embedUrl && !embedUrl.startsWith("https://www.google.com/maps/embed?pb=!"))) throw Error();
     if (mapsUrl !== "" && !isMapsUrl(mapsUrl)) throw Error();
     if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw Error();
     return {
       deadline: deadline?.toISOString().slice(0,10) ?? null,
       details: {
         ...(mapsUrl ? { mapsUrl } : {}),
+        ...(embedUrl ? { embedUrl } : {}),
         name: clean(input.name) || "Convite", course: "Sistemas para Internet",
         day: when ? String(when.getUTCDate()) : "-",
         month: when ? months[when.getUTCMonth()] : "-",
@@ -66,7 +70,7 @@ function parse(action: string, input: Record<string,unknown>) {
 }
 
 async function readBody(request: Request) {
-  const limit = 8192;
+  const limit = 16384;
   if (!request.body || Number(request.headers.get("content-length")) > limit) return null;
   const bytes = new Uint8Array(limit);
   let used = 0;

@@ -6,6 +6,28 @@ const modal = $('#modal')
 const form = $('#guestForm')
 const party = $('#party')
 const guests = $('#list')
+const paths = {
+  settings:'M4 6h5m4 0h7M4 18h10m4 0h2M4 12h1m4 0h11M9 4v4h4V4zM5 10v4h4v-4zM14 16v4h4v-4z',
+  logout:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',
+  enter:'M14 4h6v16h-6M3 12h12m-5-5 5 5-5 5',
+  add:'M15 20a6 6 0 0 0-12 0M9 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8M16 10h6m-3-3v6',
+  edit:'M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4',
+  open:'M14 3h7v7m0-7L10 14M10 5H4v15h15v-6',
+  copy:'M8 8h12v13H8zM5 16H3V3h12v2',
+  remove:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+  save:'M4 12l5 5L20 6',
+  refresh:'M20 10a8 8 0 1 0 0 5m0-11v6h-6'
+}
+function icon(button, type, label = button.textContent.trim(), name = '') {
+  button.title = label
+  button.setAttribute('aria-label', label + (name ? ' · ' + name : ''))
+  button.innerHTML = `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="${paths[type]}"/></svg>`
+}
+for (const [selector,type] of Object.entries({
+  '#settings':'settings','#complete':'settings','#logout':'logout','#auth button':'enter',
+  '#new':'add','#refresh':'refresh','#remove':'remove','#revoke button':'save',
+  '#copy':'copy','#another':'add','#party button':'save'
+})) icon($(selector),type)
 const search = $('#search')
 const status = $('#status')
 const order = $('#order')
@@ -197,7 +219,7 @@ function renderRows() {
     find('.places').textContent = quantity(places(guest),'pessoa','pessoas')
     for (const button of row.querySelectorAll('button')) {
       button.id = button.className + '-' + guest.id
-      button.setAttribute('aria-label',button.textContent + ' · ' + guest.name)
+      icon(button,button.className === 'get' ? 'copy' : button.className,button.title || button.textContent,guest.name)
     }
     find('.edit').onclick = () => { if (!busy) guestModal(guest) }
     find('.open').onclick = async e => {
@@ -258,7 +280,7 @@ function guestModal(guest) {
   $('#remove').hidden = !guest
   $('#replyLabel').hidden = !guest
   form.elements.reply.value = guest ? replyOf(guest) : 'pending'
-  form.querySelector('.primary').textContent = guest ? 'Salvar alterações' : 'Cadastrar e gerar link'
+  icon(form.querySelector('.primary'), guest ? 'save' : 'add', guest ? 'Salvar alterações' : 'Cadastrar e gerar link')
   show(form, guest ? 'Editar convidado' : 'Novo convidado')
 }
 $('#new').onclick = $('#another').onclick = () => { if (!busy) guestModal(null) }
@@ -320,11 +342,18 @@ $('#settings').onclick = $('#complete').onclick = () => {
   if (d.day !== '-') party.elements.date.value = [d.year,String(months.indexOf(d.month)+1).padStart(2,'0'),d.day.padStart(2,'0')].join('-')
   party.elements.deadline.value = data.deadline || ''
   party.elements.mapsUrl.value = d.mapsUrl || ''
+  party.elements.embedUrl.value = d.embedUrl || ''
   show(party,'Dados da festa')
 }
 party.onsubmit = e => {
   e.preventDefault()
   const values = Object.fromEntries(new FormData(party))
+  const raw = values.embedUrl.trim()
+  values.embedUrl = raw.match(/<iframe\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/i)?.[1].replaceAll('&amp;', '&') || raw
+  if (values.embedUrl && !values.embedUrl.startsWith('https://www.google.com/maps/embed?pb=!')) {
+    errorBox().textContent = 'Cole o iframe ou a URL de incorporação do Google Maps.'
+    return
+  }
   if (values.mapsUrl && !isMapsUrl(values.mapsUrl)) {
     errorBox().textContent = 'Cole o link HTTPS gerado pelo Google Maps em Compartilhar.'
     party.elements.mapsUrl.focus()
