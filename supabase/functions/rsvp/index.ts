@@ -26,14 +26,16 @@ async function readBody(request: Request) {
 
 function parameters(input: unknown) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
-  const { token, attending, withPartner } = input as Record<string, unknown>;
+  const { token, attending, withPartner, companionCount } = input as Record<string, unknown>;
   if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return null;
-  if (Object.keys(input).some((k) => !["token", "attending", "withPartner"].includes(k))) return null;
+  if (Object.keys(input).some((k) => !["token", "attending", "withPartner", "companionCount"].includes(k))) return null;
 
-  if (attending === undefined && withPartner === undefined) return { p_token: token };
+  if (attending === undefined && withPartner === undefined && companionCount === undefined) return { p_token: token };
   if (typeof attending !== "boolean" || typeof withPartner !== "boolean") return null;
-  if (!attending && withPartner) return null;
-  return { p_token: token, p_attending: attending, p_with_partner: withPartner };
+  const count = companionCount === undefined ? Number(withPartner) : companionCount;
+  if (typeof count !== "number" || !Number.isInteger(count) || count < 0 || count > 2147483647 ||
+      withPartner !== (count > 0) || (!attending && withPartner)) return null;
+  return { p_token: token, p_attending: attending, p_companion_count: count };
 }
 
 function serverHeaders(): Record<string, string> {
@@ -58,7 +60,7 @@ Deno.serve(async (request: Request) => {
 
   try {
     const base = Deno.env.get("SUPABASE_URL");
-    const response = await fetch(`${base}/rest/v1/rpc/invitation_rsvp`, {
+    const response = await fetch(`${base}/rest/v1/rpc/invitation_rsvp_count`, {
       method: "POST",
       headers: serverHeaders(),
       body: JSON.stringify(args),
@@ -70,9 +72,9 @@ Deno.serve(async (request: Request) => {
     if (result === null) return reply({ error: "not_found" }, 404);
     if (result.error === "closed") return reply({ error: "closed" }, 409);
     if (result.error === "invalid") return reply({ error: "invalid" }, 400);
-    const { guestName, attending, withPartner, closed, theme, event } = result;
+    const { guestName, attending, withPartner, companionCount, closed, theme, event } = result;
     if (typeof guestName !== "string" || typeof withPartner !== "boolean" || !event) return reply({ error: "unavailable" }, 503);
-    return reply({ guestName, attending, withPartner, closed, theme, event });
+    return reply({ guestName, attending, withPartner, companionCount, closed, theme, event });
   } catch {
     return reply({ error: "unavailable" }, 503);
   }

@@ -66,7 +66,10 @@ function parse(action: string, input: Record<string,unknown>) {
   if (id !== undefined && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)) throw Error();
   const reply = action === "rename" && input.reply !== undefined ? clean(input.reply) : undefined;
   if (reply !== undefined && !["pending","solo","pair","no"].includes(reply)) throw Error();
-  return { id, name: ["add","rename"].includes(action) ? clean(input.name) : undefined, reply };
+  const companionCount = reply === "pair" ? (input.companionCount === undefined ? 1 : input.companionCount) : undefined;
+  if (reply === "pair" && (typeof companionCount !== "number" || !Number.isInteger(companionCount) ||
+      companionCount < 1 || companionCount > 2147483647)) throw Error();
+  return { id, companionCount, name: ["add","rename"].includes(action) ? clean(input.name) : undefined, reply };
 }
 
 async function readBody(request: Request) {

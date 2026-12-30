@@ -1,6 +1,6 @@
 # Convite de formatura
 
-A página inicial mostra uma prévia do Código sem gravar respostas. Os links individuais abrem diretamente o modelo escolhido e permitem editar a resposta até o prazo da festa. Só o convidado principal recebe o link. A opção de ir com o par confirma duas pessoas sem pedir o nome do acompanhante.
+A página inicial mostra uma prévia do Código sem gravar respostas. Os links individuais abrem diretamente o modelo escolhido e permitem editar a resposta até o prazo da festa. Só o convidado principal recebe o link. Ao escolher “Vou acompanhado”, o convidado informa quantas pessoas vão com ele, sem incluir a si mesmo nem informar nomes. O painel soma o convidado e seus acompanhantes.
 
 ## Executar e publicar
 

@@ -98,3 +98,22 @@
   .rsvp-option input { appearance: auto; }
   #rsvp button { border-color: ButtonText; }
 }
+.rsvp-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .3rem 0;
+  font-weight: 550;
+}
+.rsvp-count small { display: block; color: var(--muted); font-weight: 450; }
+.rsvp-count input {
+  font: inherit;
+  color: inherit;
+  background: var(--field);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  width: 5rem;
+  min-height: 48px;
+  text-align: center;
+}

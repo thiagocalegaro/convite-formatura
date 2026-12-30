@@ -8,10 +8,14 @@ export function mountRSVP(root, guest, deadline, save, demo) {
           <input type="radio" name="reply" value="solo" required>Vou só eu
         </label>
         <label class="rsvp-option">
-          <input type="radio" name="reply" value="couple">Vou com meu par
+          <input type="radio" name="reply" value="couple">Vou acompanhado
         </label>
         <label class="rsvp-option">
           <input type="radio" name="reply" value="decline">Não poderei ir
+        </label>
+        <label class="rsvp-count" hidden>
+          <span>Quantas pessoas vão com você?<small>Não inclua você na conta.</small></span>
+          <input name="companionCount" type="number" inputmode="numeric" min="1" max="2147483647" step="1" required aria-describedby="rsvp-error">
         </label>
       </fieldset>
       <p role="alert" id="rsvp-error"></p>
@@ -36,7 +40,14 @@ export function mountRSVP(root, guest, deadline, save, demo) {
   const submit = form.querySelector('[type=submit]')
   const cancel = form.querySelector('.rsvp-secondary')
 
+  const count = form.elements.companionCount
+  function showCount() {
+    count.disabled = count.parentElement.hidden = reply.value !== 'couple'
+  }
+  fields.onchange = showCount
+
   function start() {
+    count.value = guest.companionCount || 1
     title.textContent = guest.guestName + ', você vem?'
     note.textContent = deadline === '-' ? 'Confirme sua presença abaixo.' : 'Responda até ' + deadline + '.'
     edit.hidden = true
@@ -44,6 +55,7 @@ export function mountRSVP(root, guest, deadline, save, demo) {
     cancel.hidden = guest.attending === null
     if (!cancel.hidden) reply.value = guest.attending ? (guest.withPartner ? 'couple' : 'solo') : 'decline'
     error.textContent = ''
+    showCount()
     setSaving(false)
   }
 
@@ -63,10 +75,10 @@ export function mountRSVP(root, guest, deadline, save, demo) {
       return
     }
     title.textContent = guest.attending
-      ? (guest.withPartner ? 'Duas presenças confirmadas!' : 'Presença confirmada!')
+      ? (guest.withPartner ? (1 + (guest.companionCount ?? 1)) + ' presenças confirmadas!' : 'Presença confirmada!')
       : 'Obrigado por avisar!'
     note.textContent = guest.attending
-      ? (guest.withPartner ? guest.guestName + ', espero você e seu par!' : 'Até lá, ' + guest.guestName + '!')
+      ? (guest.withPartner ? guest.guestName + ', espero vocês lá!' : 'Até lá, ' + guest.guestName + '!')
       : guest.guestName + ', vou sentir sua falta.'
     if (demo) note.textContent += ' Esta resposta é só uma simulação.'
     else if (guest.closed) note.textContent += ' O prazo para alterações terminou.'
@@ -84,10 +96,16 @@ export function mountRSVP(root, guest, deadline, save, demo) {
       form.querySelector('input').focus()
       return
     }
+    if (reply.value === 'couple' && !count.validity.valid) {
+      error.textContent = 'Informe uma quantidade inteira de acompanhantes, a partir de 1.'
+      count.focus()
+      return
+    }
+    const companionCount = reply.value === 'couple' ? count.valueAsNumber : 0
     setSaving(true)
     error.textContent = ''
     try {
-      guest = await save({ attending: reply.value !== 'decline', withPartner: reply.value === 'couple' })
+      guest = await save({ attending: reply.value !== 'decline', withPartner: companionCount > 0, companionCount })
       summary()
       title.focus()
     } catch (err) {

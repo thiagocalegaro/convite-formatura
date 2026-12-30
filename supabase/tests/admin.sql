@@ -30,7 +30,11 @@ begin
   assert public.invitation_rsvp(new_guest->>'token')->>'attending'='false';
   perform public.manage_invitations(digest,'rename',params || '{"reply":"pair"}'::jsonb);
   assert public.invitation_rsvp(new_guest->>'token')->>'withPartner'='true';
+  assert public.invitation_rsvp_count(new_guest->>'token')->>'companionCount'='1';
+  perform public.manage_invitations(digest,'rename',params || '{"reply":"pair","companionCount":3}'::jsonb);
+  assert public.invitation_rsvp_count(new_guest->>'token')->>'companionCount'='3';
   perform public.manage_invitations(digest,'rename',params || '{"reply":"pending"}'::jsonb);
+  assert public.invitation_rsvp_count(new_guest->>'token')->>'companionCount'='0';
   assert public.invitation_rsvp(new_guest->>'token')->>'attending' is null;
   perform public.manage_invitations(digest,'revoke',params);
   assert public.invitation_rsvp(new_guest->>'token') is null;

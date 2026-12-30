@@ -75,9 +75,12 @@
         <select name="reply">
           <option value="pending">Pendente</option>
           <option value="solo">Confirmado · 1 pessoa</option>
-          <option value="pair">Com acompanhante · 2 pessoas</option>
+          <option value="pair">Vou acompanhado</option>
           <option value="no">Recusado · 0 pessoas</option>
         </select>
+      </label>
+      <label hidden>Quantidade de acompanhantes
+        <input type="number" name="companionCount" min="1" max="2147483647" step="1" inputmode="numeric" required disabled>
       </label>
       <button class="primary"></button>
       <button type="button" id="remove" class="danger">Revogar convite</button>

@@ -165,7 +165,8 @@ setInterval(tick,30000)
 document.addEventListener('visibilitychange',tick)
 
 const state = g => g.attending === null ? 'pending' : g.attending ? 'yes' : 'no'
-const places = g => g.attending ? 1 + Number(g.withPartner) : 0
+const companions = g => g.companionCount ?? Number(g.withPartner)
+const places = g => g.attending ? 1 + companions(g) : 0
 const quantity = (n,singular,plural) => n + ' ' + (n === 1 ? singular : plural)
 const normalize = s => s.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')
 function update() {
@@ -214,7 +215,7 @@ function renderRows() {
     find('strong').textContent = guest.name
     const answer = find('.answer span')
     answer.className = state(guest)
-    answer.textContent = {pending:'Pendente',yes:guest.withPartner?'Com acompanhante':'Confirmado',no:'Recusado'}[state(guest)]
+    answer.textContent = {pending:'Pendente',yes:guest.withPartner?quantity(companions(guest),'acompanhante','acompanhantes'):'Confirmado',no:'Recusado'}[state(guest)]
     if (guest.respondedAt) find('small').textContent = dateTime.format(new Date(guest.respondedAt))
     find('.places').textContent = quantity(places(guest),'pessoa','pessoas')
     for (const button of row.querySelectorAll('button')) {
@@ -273,6 +274,12 @@ $('#close').onclick = () => { if (!busy) modal.close() }
 modal.oncancel = e => { if (busy) e.preventDefault() }
 modal.onclose = () => { $('#link').value = ''; editing = null }
 
+const count = form.elements.companionCount
+function showCount() {
+  count.disabled = count.parentElement.hidden = form.elements.reply.value !== 'pair'
+}
+form.elements.reply.onchange = showCount
+
 function guestModal(guest) {
   editing = guest
   form.elements.name.value = guest?.name || ''
@@ -280,6 +287,8 @@ function guestModal(guest) {
   $('#remove').hidden = !guest
   $('#replyLabel').hidden = !guest
   form.elements.reply.value = guest ? replyOf(guest) : 'pending'
+  count.value = guest && companions(guest) || 1
+  showCount()
   icon(form.querySelector('.primary'), guest ? 'save' : 'add', guest ? 'Salvar alterações' : 'Cadastrar e gerar link')
   show(form, guest ? 'Editar convidado' : 'Novo convidado')
 }
@@ -294,8 +303,12 @@ form.onsubmit = e => {
   e.preventDefault()
   const name = form.elements.name.value.trim()
   if (!name) { errorBox().textContent = 'Informe o nome do convidado.'; return }
-  const reply = editing && replyOf(editing) !== form.elements.reply.value ? form.elements.reply.value : undefined
-  run(editing ? 'rename':'add',{id:editing?.id,name,reply}, result => {
+  const selected = form.elements.reply.value
+  const changed = editing && (replyOf(editing) !== selected ||
+    (selected === 'pair' && companions(editing) !== count.valueAsNumber))
+  const reply = changed ? selected : undefined
+  const companionCount = reply === 'pair' ? count.valueAsNumber : undefined
+  run(editing ? 'rename':'add',{id:editing?.id,name,reply,companionCount}, result => {
     if (editing) return modal.close()
     search.value = ''
     status.value = 'all'
