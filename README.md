@@ -1,6 +1,6 @@
 # Convite de formatura
 
-O site tem três modelos em português. A página inicial mostra os exemplos e permite testar a confirmação sem gravar dados. Os links individuais abrem diretamente o modelo escolhido e permitem editar a resposta até o prazo da festa. Só o convidado principal recebe o link. A opção de ir com o par confirma duas pessoas sem pedir o nome do acompanhante.
+A página inicial mostra uma prévia do Código sem gravar respostas. Os links individuais abrem diretamente o modelo escolhido e permitem editar a resposta até o prazo da festa. Só o convidado principal recebe o link. A opção de ir com o par confirma duas pessoas sem pedir o nome do acompanhante.
 
 ## Executar e publicar
 
@@ -10,7 +10,7 @@ O Supabase hospeda a migração de `supabase/migrations/` e a Edge Function `rsv
 
 ## Configurar a festa
 
-Use o SQL Editor do Supabase com a conta do organizador. Troque os dados fictícios antes de executar. Escolha `codigo`, `cartaz` ou `aurora`. O texto de prazo é exibido no convite e `closes_at` define o instante de bloqueio. Mantenha os dois em acordo.
+Use o SQL Editor do Supabase com a conta do organizador. Troque os dados fictícios antes de executar. Use `codigo`. O texto de prazo é exibido no convite e `closes_at` define o instante de bloqueio. Mantenha os dois em acordo.
 
 ```sql
 insert into public.graduation_event (theme, details, closes_at)

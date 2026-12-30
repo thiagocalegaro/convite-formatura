@@ -1,7 +1,7 @@
 import { mountRSVP } from './rsvp.js'
 
 const app = document.querySelector('#app')
-const designs = new Map([['codigo', 'Código'], ['cartaz', 'Cartaz'], ['aurora', 'Aurora']])
+import { render } from './codigo.js'
 const endpoint = 'https://uxfkjlrbrskhkxjvfeml.supabase.co/functions/v1/rsvp'
 const token = location.hash.slice(1)
 
@@ -9,17 +9,6 @@ window.addEventListener('hashchange', () => location.reload())
 window.addEventListener('pageshow', e => {
   if (e.persisted && token) location.reload()
 })
-
-function style(name) {
-  return new Promise((resolve, reject) => {
-    const link = document.createElement('link')
-    link.rel = 'stylesheet'
-    link.href = '/' + name + '.css'
-    link.onload = resolve
-    link.onerror = reject
-    document.head.append(link)
-  })
-}
 
 async function request(response = {}) {
   const res = await fetch(endpoint, {
@@ -40,55 +29,10 @@ function escapeEvent(event) {
   }))
 }
 
-function previewBar(id) {
-  const nav = document.createElement('nav')
-  nav.className = 'preview'
-  nav.setAttribute('aria-label', 'Modelos de convite')
-  nav.innerHTML = `<a href="/"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M17 10H3m7-7-7 7 7 7"/></svg>Modelos</a>
-    <div class="designs">${[...designs].map(([key, title]) =>
-      `<a href="/?modelo=${key}" ${key === id ? 'aria-current="page"' : ''}>${title}</a>`
-    ).join('')}</div>
-    <span>Prévia com dados de exemplo</span>`
-  app.before(nav)
-}
-
-async function gallery() {
-  await style('gallery')
-  document.title = 'Modelos de convite de formatura'
-  app.className = 'gallery'
-  app.innerHTML = `<header><h1>Convites de formatura</h1>
-    <p>Abra um dos modelos para testar a confirmação de presença.</p></header>
-    <div class="covers">${[...designs].map(([id,name]) =>
-      `<a href="/?modelo=${id}"><div class="cover" aria-hidden="true" inert>
-        <iframe title="Capa ${name}" tabindex="-1" src="/?capa=${id}" width="400" height="500"></iframe>
-      </div>
-      <h2>${name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20 19 5M5 5h14v14"/></svg></h2></a>`
-    ).join('')}</div>
-    <p class="note">Os dados são de exemplo. As respostas de teste não serão salvas.</p>`
-  const resize = new ResizeObserver(items => {
-    for (const {target, contentRect} of items) {
-      target.style.setProperty('--scale', contentRect.width / 400)
-    }
-  })
-  document.querySelectorAll('.cover').forEach(cover => resize.observe(cover))
-}
-
 async function start() {
   const demo = !token
-  let id, event, guest, save
+  let event, guest, save
   if (demo) {
-    const params = new URLSearchParams(location.search)
-    id = params.get('modelo')
-    if (id === 'orbita') id = 'codigo'
-    const cover = params.get('capa')
-    if (designs.has(cover)) {
-      const [{render}, {sample}] = await Promise.all([
-        import('./' + cover + '.js'), import('./demo.js'), style(cover), style('cover')
-      ])
-      app.innerHTML = render(sample)
-      return
-    }
-    if (!designs.has(id)) return gallery()
     const data = await import('./demo.js')
     guest = data.guest
     event = data.sample
@@ -96,15 +40,14 @@ async function start() {
   } else {
     if (!/^[a-f0-9]{64}$/.test(token)) throw { status: 404 }
     guest = await request()
-    id = guest.theme
     event = guest.event
     save = request
   }
-  if (!designs.has(id)) throw new Error('Modelo indisponível')
-  const [{ render }] = await Promise.all([import('./' + id + '.js'), style(id), style('rsvp')])
   if (demo) {
-    document.title = designs.get(id) + ' · Prévia de formatura'
-    previewBar(id)
+    const bar = document.createElement('div')
+    bar.className = 'preview'
+    bar.textContent = 'Prévia com dados de exemplo'
+    app.before(bar)
   }
   app.innerHTML = render(escapeEvent(event))
   mountRSVP(document.querySelector('#rsvp'), guest, event.deadline, save, demo)
