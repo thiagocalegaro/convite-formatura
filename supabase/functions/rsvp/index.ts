@@ -55,11 +55,24 @@ Deno.serve(async (request: Request) => {
     return reply({ error: "invalid" }, 415);
   }
 
-  const args = parameters(await readBody(request).catch(() => null));
-  if (!args) return reply({ error: "invalid" }, 400);
+  const input = await readBody(request).catch(() => null);
 
   try {
     const base = Deno.env.get("SUPABASE_URL");
+    if (input?.preview === true && Object.keys(input).length === 1) {
+      const res = await fetch(`${base}/rest/v1/graduation_event?id=eq.1&select=details`, {
+        headers: serverHeaders(),
+        signal: AbortSignal.timeout(8000),
+        redirect: "error",
+      });
+      if (!res.ok) return reply({ error: "unavailable" }, 503);
+      const details = (await res.json())[0]?.details;
+      if (!details) return reply({ error: "unavailable" }, 503);
+      const { name, course, day, month, year, weekday, time, place, city, deadline, mapsUrl, embedUrl } = details;
+      return reply({ event: { name, course, day, month, year, weekday, time, place, city, deadline, mapsUrl, embedUrl } });
+    }
+    const args = parameters(input);
+    if (!args) return reply({ error: "invalid" }, 400);
     const response = await fetch(`${base}/rest/v1/rpc/invitation_rsvp_count`, {
       method: "POST",
       headers: serverHeaders(),

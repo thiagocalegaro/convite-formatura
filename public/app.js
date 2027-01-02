@@ -8,14 +8,14 @@ const token = location.hash.slice(1)
 
 window.addEventListener('hashchange', () => location.reload())
 window.addEventListener('pageshow', e => {
-  if (e.persisted && token) location.reload()
+  if (e.persisted) location.reload()
 })
 
 async function request(response = {}) {
   const res = await fetch(endpoint, {
     method: 'POST', credentials: 'omit', cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, ...response }),
+    body: JSON.stringify(token ? { token, ...response } : { preview: true }),
     signal: AbortSignal.timeout(15000)
   })
   if (!res.ok) throw Object.assign(new Error('Falha no convite'), {status: res.status})
@@ -34,9 +34,8 @@ async function start() {
   const demo = !token
   let event, guest, save
   if (demo) {
-    const data = await import('./demo.js')
-    guest = data.guest
-    event = data.sample
+    event = (await request()).event
+    guest = { guestName: 'Marina', attending: null, withPartner: false, closed: false }
     save = async answer => ({ ...guest, ...answer })
   } else {
     if (!/^[a-f0-9]{64}$/.test(token)) throw { status: 404 }
@@ -47,7 +46,7 @@ async function start() {
   if (demo) {
     const bar = document.createElement('div')
     bar.className = 'preview'
-    bar.textContent = 'Prévia com dados de exemplo'
+    bar.textContent = 'Demonstração · As respostas não serão salvas'
     app.before(bar)
   }
   app.innerHTML = render(escapeEvent(event))

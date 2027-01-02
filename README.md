@@ -1,6 +1,6 @@
 # Convite de formatura
 
-A página inicial mostra uma prévia do Código sem gravar respostas. Os links individuais abrem diretamente o modelo escolhido e permitem editar a resposta até o prazo da festa. Só o convidado principal recebe o link. Ao escolher “Vou acompanhado”, o convidado informa quantas pessoas vão com ele, sem incluir a si mesmo nem informar nomes. O painel soma o convidado e seus acompanhantes.
+A página inicial é pública e consulta os dados reais da festa no Supabase a cada abertura. A convidada da demonstração é fictícia e as respostas são simuladas no navegador. Os links individuais permitem editar a resposta até o prazo da festa. Só o convidado principal recebe o link. Ao escolher “Vou acompanhado”, o convidado informa quantas pessoas vão com ele, sem incluir a si mesmo nem informar nomes. O painel soma o convidado e seus acompanhantes.
 
 ## Executar e publicar
 
