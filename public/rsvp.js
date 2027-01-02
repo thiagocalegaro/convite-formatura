@@ -1,3 +1,42 @@
+function showGift(section, pix) {
+  section.hidden = true
+  section.replaceChildren()
+  if (!pix?.key || !pix.code || !/^[01]{2025}$/.test(pix.modules)) return
+  section.innerHTML = `
+    <h3>Presente de formatura</h3>
+    <p>Sua presença já é um presente! Se quiser me presentear também pelo Pix, fique à vontade para escolher o valor.</p>
+    <canvas width="265" height="265" role="img" aria-label="QR Code para presentear pelo Pix"></canvas>
+    <label>Chave Pix<input readonly></label>
+    <button type="button">Copiar código Pix</button>
+    <span role="status"></span>`
+  const canvas = section.querySelector('canvas')
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    // 45 módulos do QR original, com margem branca de quatro módulos.
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, 265, 265)
+    ctx.fillStyle = '#000'
+    for (let i = 0; i < pix.modules.length; i++) {
+      if (pix.modules[i] === '1') ctx.fillRect(20 + i % 45 * 5, 20 + Math.floor(i / 45) * 5, 5, 5)
+    }
+  } else canvas.hidden = true
+  const key = section.querySelector('input')
+  key.value = pix.key
+  key.onclick = () => key.select()
+  const status = section.querySelector('[role=status]')
+  section.querySelector('button').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(pix.code)
+      status.textContent = 'Código copiado! Cole em Pix Copia e Cola no app do seu banco.'
+    } catch {
+      key.focus()
+      key.select()
+      status.textContent = 'Copie a chave selecionada e use a opção Pix por chave no seu banco.'
+    }
+  }
+  section.hidden = false
+}
+
 export function mountRSVP(root, guest, deadline, save, demo) {
   root.innerHTML = `
     <h2 tabindex="-1" id="rsvp-title"></h2>
@@ -28,11 +67,13 @@ export function mountRSVP(root, guest, deadline, save, demo) {
       </button>
       <button class="rsvp-secondary" type="button">Cancelar</button>
     </form>
-    <button class="rsvp-edit" type="button">Editar resposta</button>`
+    <button class="rsvp-edit" type="button">Editar resposta</button>
+    <section class="gift" hidden></section>`
 
   const title = root.querySelector('h2')
   const note = root.querySelector('.rsvp-note')
   const edit = root.querySelector('.rsvp-edit')
+  const gift = root.querySelector('.gift')
   const form = root.querySelector('form')
   const fields = form.querySelector('fieldset')
   const reply = form.elements.reply
@@ -47,6 +88,7 @@ export function mountRSVP(root, guest, deadline, save, demo) {
   fields.onchange = showCount
 
   function start() {
+    showGift(gift, null)
     count.value = guest.companionCount || 1
     title.textContent = guest.guestName + ', você vem?'
     note.textContent = deadline === '-' ? 'Confirme sua presença abaixo.' : 'Responda até ' + deadline + '.'
@@ -68,6 +110,7 @@ export function mountRSVP(root, guest, deadline, save, demo) {
 
   function summary() {
     form.hidden = true
+    showGift(gift, !demo && guest.attending === true ? guest.pix : null)
     edit.hidden = guest.closed
     if (guest.attending === null) {
       title.textContent = 'Confirmações encerradas'
@@ -78,7 +121,7 @@ export function mountRSVP(root, guest, deadline, save, demo) {
       ? (guest.withPartner ? (1 + (guest.companionCount ?? 1)) + ' presenças confirmadas!' : 'Presença confirmada!')
       : 'Obrigado por avisar!'
     note.textContent = guest.attending
-      ? (guest.withPartner ? guest.guestName + ', espero vocês lá!' : 'Até lá, ' + guest.guestName + '!')
+      ? guest.guestName + ', obrigado por confirmar! Vai ser uma alegria comemorar essa conquista com ' + (guest.withPartner ? 'vocês!' : 'você!')
       : guest.guestName + ', vou sentir sua falta.'
     if (demo) note.textContent += ' Esta resposta é só uma simulação.'
     else if (guest.closed) note.textContent += ' O prazo para alterações terminou.'

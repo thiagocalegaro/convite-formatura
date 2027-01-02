@@ -2,6 +2,7 @@
 .vercel/
 node_modules/
 .qa/
+.codex-attachments/
 *.local.*
 supabase/.temp/
 .impeccable/

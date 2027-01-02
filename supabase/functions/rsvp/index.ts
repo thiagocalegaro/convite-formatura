@@ -73,7 +73,7 @@ Deno.serve(async (request: Request) => {
     }
     const args = parameters(input);
     if (!args) return reply({ error: "invalid" }, 400);
-    const response = await fetch(`${base}/rest/v1/rpc/invitation_rsvp_count`, {
+    const response = await fetch(`${base}/rest/v1/rpc/invitation_rsvp_gift`, {
       method: "POST",
       headers: serverHeaders(),
       body: JSON.stringify(args),
@@ -87,7 +87,8 @@ Deno.serve(async (request: Request) => {
     if (result.error === "invalid") return reply({ error: "invalid" }, 400);
     const { guestName, attending, withPartner, companionCount, closed, theme, event } = result;
     if (typeof guestName !== "string" || typeof withPartner !== "boolean" || !event) return reply({ error: "unavailable" }, 503);
-    return reply({ guestName, attending, withPartner, companionCount, closed, theme, event });
+    const pix = attending === true ? result.pix : undefined;
+    return reply({ guestName, attending, withPartner, companionCount, closed, theme, event, pix });
   } catch {
     return reply({ error: "unavailable" }, 503);
   }

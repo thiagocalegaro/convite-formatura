@@ -18,6 +18,11 @@ begin
   result := public.manage_invitations(digest,'event',params);
   assert result->>'deadline' = '2099-04-01';
   new_guest := public.manage_invitations(digest,'add','{"name":"Teste temporário"}');
+  assert not (public.invitation_rsvp_gift(new_guest->>'token') ? 'pix');
+  assert not (public.invitation_rsvp_gift(new_guest->>'token',false,0) ? 'pix');
+  assert (public.invitation_rsvp_gift(new_guest->>'token',true,2) ? 'pix')
+    = exists (select 1 from private.graduation_pix);
+  assert not has_function_privilege('anon','public.invitation_rsvp_gift(text,boolean,integer)','execute');
   select id into invite_id from public.invitations
     where token_hash=sha256(convert_to(new_guest->>'token','UTF8'));
   params := jsonb_build_object('id',invite_id);

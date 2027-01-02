@@ -107,6 +107,15 @@
   font-weight: 550;
 }
 .rsvp-count small { display: block; color: var(--muted); font-weight: 450; }
+.gift { margin-top: 1.5rem; padding-top: 1.35rem; border-top: 1px solid var(--line); }
+.gift h3 { margin: 0; font: 650 1.25rem/1.3 var(--title-font); }
+.gift p, .gift [role=status] { margin: .5rem 0 0; color: var(--muted); font-size: .95rem; }
+.gift canvas { display: block; width: min(212px, 100%); height: auto; margin: 1.2rem auto; border-radius: 10px; image-rendering: pixelated; }
+.gift label { color: var(--muted); font-size: .9rem; }
+.gift input { display: block; width: 100%; font: 500 1rem var(--body-font); color: var(--ink); background: transparent; border: 0; padding: .45rem 0; }
+.gift [role=status]:not(:empty) { display: block; }
+#rsvp .gift button { margin-top: .6rem; }
+#rsvp .rsvp-edit:has(+ .gift:not([hidden])) { color: var(--accent); background: var(--field); border-color: var(--line); margin-top: .8rem; min-height: 44px; }
 .rsvp-count input {
   font: inherit;
   color: inherit;
